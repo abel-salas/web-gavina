@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { DEFAULT_LOCALE, LOCALE_CODES } from "./app/lib/languages";
 
-// Configuración de idiomas directa para el middleware
-const locales = ["es", "en", "ca", "nl", "de"];
-
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Ignorar rutas estáticas
@@ -17,30 +15,26 @@ export function middleware(request: NextRequest) {
     return;
   }
 
-  // Redirigir la ruta principal "/" a "/es/"
+  // Redirigir la ruta principal "/" al idioma por defecto
   if (pathname === "/") {
-    return NextResponse.redirect(
-      new URL("/es/", request.url)
-    );
+    return NextResponse.redirect(new URL(`/${DEFAULT_LOCALE}`, request.url));
   }
 
   // Verificar si ya tiene un locale válido en la ruta
   const pathLocale = pathname.split("/")[1];
-  if (locales.includes(pathLocale)) {
+  if (LOCALE_CODES.includes(pathLocale)) {
     return;
   }
 
   // Para otras rutas sin locale válido, redirigir con el idioma por defecto
-  return NextResponse.redirect(
-    new URL(`/es${pathname}`, request.url)
-  );
+  return NextResponse.redirect(new URL(`/${DEFAULT_LOCALE}${pathname}`, request.url));
 }
 
 export const config = {
   matcher: [
     // Incluir específicamente la ruta raíz
-    '/',
+    "/",
     // Incluir rutas que necesitan procesamiento de locale
-    '/((?!_next|api|favicon.ico).*)',
+    "/((?!_next|api|favicon.ico).*)",
   ],
 };

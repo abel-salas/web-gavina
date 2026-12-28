@@ -1,8 +1,5 @@
 import { createClient } from '@sanity/client'
 
-// Importar configuración SSL para desarrollo
-import '../src/app/lib/ssl-config'
-
 // Configuración del cliente Sanity
 export const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'your-project-id',
@@ -23,3 +20,27 @@ export const writeClient = createClient({
   perspective: 'published',
   requestTagPrefix: 'write-ops',
 })
+
+interface SanityFetchOptions {
+  params?: Record<string, unknown>
+  revalidate?: number
+  tags?: string[]
+}
+
+/**
+ * Fetch centralizado a Sanity con caché por tags y fallback a null.
+ * Las páginas deciden qué contenido mostrar cuando no hay datos.
+ */
+export async function sanityFetch<T>(
+  query: string,
+  { params = {}, revalidate = 300, tags = [] }: SanityFetchOptions = {}
+): Promise<T | null> {
+  try {
+    return await client.fetch<T>(query, params, {
+      next: { revalidate, tags: ['sanity', ...tags] },
+    })
+  } catch (error) {
+    console.error('[sanityFetch] Error consultando Sanity:', error)
+    return null
+  }
+}

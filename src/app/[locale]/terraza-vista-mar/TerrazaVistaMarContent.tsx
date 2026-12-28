@@ -1,6 +1,10 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import type { Route } from 'next';
+import { PageHero } from '@/app/components/ui/PageHero';
+import { Section } from '@/app/components/ui/Section';
+import { SectionHeading } from '@/app/components/ui/SectionHeading';
+import { Container } from '@/app/components/ui/Container';
+import { ButtonLink } from '@/app/components/ui/Button';
+import { Icon } from '@/app/components/ui/Icon';
 
 interface Benefit {
   icon: string;
@@ -51,219 +55,148 @@ interface TerrazaVistaMarContentProps {
   content: TerrazaContent;
 }
 
+const GALLERY = [
+  { src: '/images/gavina/ceremonia.jpg', alt: 'Ceremonia en terraza frente al mar' },
+  { src: '/images/gavina/taules.jpg', alt: 'Mesas preparadas en terraza con vista al mar' },
+  { src: '/images/gavina/banquetes.jpg', alt: 'Banquetes en terraza Restaurant Banys La Gavina' },
+  { src: '/images/home/taules.jpg', alt: 'Ambiente acogedor de la terraza' },
+];
+
 export default function TerrazaVistaMarContent({ locale, content }: TerrazaVistaMarContentProps) {
-
   return (
-    <main className="min-h-screen">
-      {/* Hero Section con imagen de fondo de la terraza */}
-      <section className="relative h-[70vh] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/gavina/terraza.jpg"
-            alt="Terraza Restaurant Banys La Gavina frente al mar"
-            fill
-            className="object-cover"
-            quality={90}
-            priority
+    <div>
+      <PageHero
+        size="default"
+        title={content.hero.title}
+        subtitle={content.hero.subtitle}
+        description={content.hero.description}
+        imageSrc="/images/gavina/terraza.jpg"
+        imageAlt="Terraza del Restaurant Banys La Gavina frente al mar"
+      >
+        <ButtonLink href={`/${locale}/carta`} size="lg">
+          {content.hero.cta_menu}
+        </ButtonLink>
+        <ButtonLink href={`/${locale}/contacto`} variant="light" size="lg">
+          {content.hero.cta_reserva}
+        </ButtonLink>
+      </PageHero>
+
+      {/* Vista panorámica */}
+      <Section tone="cream">
+        <Container>
+          <SectionHeading
+            title={content.vista.title}
+            intro={content.vista.description}
+            className="mb-10 md:mb-14"
           />
-          <div className="absolute inset-0 bg-black bg-opacity-40"></div>
-        </div>
-
-        <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-parisienne mb-6">
-            {content.hero.title}
-          </h1>
-          <p className="text-xl md:text-2xl mb-8 leading-relaxed">
-            {content.hero.subtitle}
-          </p>
-          <p className="text-lg md:text-xl mb-12 max-w-3xl mx-auto">
-            {content.hero.description}
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href={`/${locale}/carta` as Route}
-              className="bg-yellow-500 text-black font-bold py-4 px-8 rounded-full hover:bg-yellow-400 transition-colors text-lg"
-            >
-              {content.hero.cta_menu}
-            </Link>
-            <Link
-              href={`/${locale}/contact` as Route}
-              className="bg-transparent border-2 border-white text-white font-bold py-4 px-8 rounded-full hover:bg-white hover:text-gray-900 transition-colors text-lg"
-            >
-              {content.hero.cta_reserva}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Sección: Vista Panorámica */}
-      <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-6">
-              {content.vista.title}
-            </h2>
-            <p className="text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
-              {content.vista.description}
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-cream-200">
               <Image
                 src="/images/gavina/terraza-2.jpg"
-                alt="Vista panorámica terraza frente al mar Mediterráneo"
-                width={600}
-                height={400}
-                className="rounded-xl shadow-lg w-full"
-                quality={90}
+                alt="Vista panorámica de la terraza frente al mar Mediterráneo"
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                quality={82}
+                className="object-cover"
               />
             </div>
             <div className="space-y-6">
-              {content.vista.benefits.map((benefit: Benefit, index: number) => (
-                <div key={index} className="flex items-start">
-                  <div className="bg-blue-600 text-white rounded-full p-2 mr-4 mt-1 flex-shrink-0">
-                    <span className="material-icons-outlined text-lg">{benefit.icon}</span>
-                  </div>
+              {content.vista.benefits.map((benefit, index) => (
+                <div key={index} className="flex items-start gap-3 border-t border-sea-900/10 pt-5">
+                  <Icon name={benefit.icon} className="mt-0.5 h-5 w-5 text-terracotta-600" />
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-gray-700">
-                      {benefit.description}
-                    </p>
+                    <h3 className="font-sans text-base font-semibold text-sea-900">{benefit.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-sea-700/80">{benefit.description}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* Sección: Ambiente y Experiencia */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+      {/* Ambiente y experiencia */}
+      <Section tone="sand">
+        <Container>
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="text-4xl font-bold text-gray-900 mb-6">
-                {content.ambiente.title}
-              </h2>
-              <p className="text-xl text-gray-700 mb-8 leading-relaxed">
-                {content.ambiente.description}
-              </p>
-
-              <div className="space-y-4">
-                {content.ambiente.features.map((feature: string, index: number) => (
-                  <div key={index} className="flex items-center">
-                    <span className="material-icons-outlined text-blue-600 mr-3">check_circle</span>
-                    <span className="text-lg text-gray-700">{feature}</span>
-                  </div>
+              <SectionHeading title={content.ambiente.title} intro={content.ambiente.description} />
+              <ul className="mt-7 space-y-3">
+                {content.ambiente.features.map((feature, index) => (
+                  <li key={index} className="flex items-start gap-2.5 text-sm text-sea-700 sm:text-base">
+                    <Icon name="check_circle" className="mt-0.5 h-5 w-5 text-terracotta-600" />
+                    <span>{feature}</span>
+                  </li>
                 ))}
-              </div>
-
+              </ul>
               <div className="mt-8">
-                <Link
-                  href={`/${locale}/contact` as Route}
-                  className="inline-block bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition-colors"
-                >
+                <ButtonLink href={`/${locale}/contacto`} variant="secondary">
                   {content.ambiente.cta}
-                </Link>
+                </ButtonLink>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <Image
-                src="/images/gavina/ceremonia.jpg"
-                alt="Ceremonia en terraza frente al mar"
-                width={300}
-                height={200}
-                className="rounded-lg shadow-md"
-                quality={75}
-              />
-              <Image
-                src="/images/gavina/taules.jpg"
-                alt="Mesas preparadas en terraza con vista al mar"
-                width={300}
-                height={200}
-                className="rounded-lg shadow-md"
-                quality={75}
-              />
-              <Image
-                src="/images/gavina/banquetes.jpg"
-                alt="Banquetes en terraza Restaurant Banys La Gavina"
-                width={300}
-                height={200}
-                className="rounded-lg shadow-md"
-                quality={75}
-              />
-              <Image
-                src="/images/home/taules.jpg"
-                alt="Ambiente acogedor terraza restaurant"
-                width={300}
-                height={200}
-                className="rounded-lg shadow-md"
-                quality={75}
-              />
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {GALLERY.map((image) => (
+                <div
+                  key={image.src}
+                  className="relative aspect-[4/3] overflow-hidden rounded-card bg-cream-200"
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes="(min-width: 1024px) 22vw, 45vw"
+                    quality={78}
+                    className="object-cover"
+                  />
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* Sección: Ubicación Privilegiada */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-6">
-              {content.ubicacion.title}
-            </h2>
-            <p className="text-xl text-gray-700 max-w-3xl mx-auto leading-relaxed">
-              {content.ubicacion.description}
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {content.ubicacion.ventajas.map((ventaja: Ventaja, index: number) => (
-              <div key={index} className="bg-white p-6 rounded-xl shadow-md text-center">
-                <div className="text-4xl mb-4">{ventaja.icon}</div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  {ventaja.title}
-                </h3>
-                <p className="text-gray-700">
-                  {ventaja.description}
-                </p>
+      {/* Ubicación privilegiada */}
+      <Section tone="white">
+        <Container>
+          <SectionHeading
+            align="center"
+            title={content.ubicacion.title}
+            intro={content.ubicacion.description}
+            className="mb-10 md:mb-14"
+          />
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-3 md:gap-8">
+            {content.ubicacion.ventajas.map((ventaja, index) => (
+              <div key={index} className="border-t border-sea-900/10 pt-5">
+                <Icon name={ventaja.icon} className="mb-4 h-6 w-6 text-terracotta-600" />
+                <h3 className="font-display text-xl text-sea-900 sm:text-2xl">{ventaja.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-sea-700/80">{ventaja.description}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* CTA Final */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-6">
+      {/* CTA final */}
+      <Section tone="sea">
+        <Container className="max-w-3xl text-center">
+          <h2 className="font-display text-3xl text-cream-50 sm:text-4xl md:text-5xl">
             {content.cta.title}
           </h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-cream-100/75 sm:text-lg">
             {content.cta.description}
           </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href={`/${locale}/menu` as Route}
-              className="bg-yellow-500 text-black font-bold py-4 px-8 rounded-full hover:bg-yellow-400 transition-colors text-lg"
-            >
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <ButtonLink href={`/${locale}/carta`} size="lg">
               {content.cta.cta_menu}
-            </Link>
-            <Link
-              href={`/${locale}/contact` as Route}
-              className="bg-transparent border-2 border-white text-white font-bold py-4 px-8 rounded-full hover:bg-white hover:text-gray-900 transition-colors text-lg"
-            >
+            </ButtonLink>
+            <ButtonLink href={`/${locale}/reservas`} variant="light" size="lg">
               {content.cta.cta_reserva}
-            </Link>
+            </ButtonLink>
           </div>
-        </div>
-      </section>
-    </main>
+        </Container>
+      </Section>
+    </div>
   );
 }

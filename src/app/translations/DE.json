@@ -66,7 +66,10 @@
             }
         },
         "view_full_menu": "Vollständige Speisekarte ansehen",
-        "recommended": "Empfohlen"
+        "recommended": "Empfohlen",
+        "updating": "Die Speisekarte wird gerade aktualisiert. Bitte schau bald wieder vorbei.",
+        "unnamed": "Unbenannt",
+        "askPrice": "Auf Anfrage"
     },
     "contact": {
         "title": "Kontakt",
@@ -75,7 +78,6 @@
         "metaTitle": "Kontakt - Restaurant Banys La Gavina | Reservierungen und Informationen",
         "metaDescription": "Kontaktieren Sie Restaurant Banys La Gavina. Reservierungen: 937 69 25 39. Paseo Manuel Puigvert s/n, Calella. Täglich geöffnet direkt am Strand.",
         "info_section": "Kontaktinformationen",
-        "form_section": "Senden Sie uns eine Nachricht",
         "fields": {
             "address": "Adresse",
             "phone": "Telefon",
@@ -83,17 +85,15 @@
             "schedule": "Öffnungszeiten",
             "parking": "Anfahrt",
             "parking_description": "Rufen Sie uns für Anfahrtsdetails an",
-            "follow_us": "Folgen Sie uns in den sozialen Medien",
-            "name": "Name",
-            "email": "E-Mail",
-            "message": "Nachricht",
-            "send_button": "Nachricht senden"
+            "follow_us": "Folgen Sie uns in den sozialen Medien"
         },
         "whatsapp": {
             "title": "WhatsApp Reservierungen",
             "description": "Sie können auch direkt über WhatsApp einen Tisch reservieren",
             "button": "Über WhatsApp reservieren"
-        }
+        },
+        "directTitle": "Reservierungen per Telefon und WhatsApp",
+        "directSubtitle": "Wir bearbeiten Reservierungen und Anfragen telefonisch oder per WhatsApp."
     },
     "about": {
         "features": [
@@ -237,7 +237,8 @@
             "subtitle": "Über 65 Jahre gastronomische Tradition erwarten Sie direkt am Meer",
             "menu_button": "Unsere Speisekarte ansehen",
             "contact_button": "Tisch reservieren"
-        }
+        },
+        "timelineTitle": "Chronologie"
     },
     "privacy": {
         "title": "Datenschutzerklärung",
@@ -383,7 +384,8 @@
             "more_info": "Mehr Informationen",
             "whatsapp_reserve": "Per WhatsApp Reservieren",
             "contact": "Kontakt"
-        }
+        },
+        "unavailable": "Inhalt ist derzeit nicht verfügbar."
     },
     "footer": {
         "description": "Restaurant Banys La Gavina, Familientradition seit 1958 direkt am Meer in Calella.",
@@ -393,6 +395,8 @@
         },
         "language_selector": "Sprache",
         "privacy_policy": "Datenschutzerklärung",
-        "copyright": "© 2025 Restaurant Banys La Gavina. Alle Rechte vorbehalten."
+        "copyright": "© 2025 Restaurant Banys La Gavina. Alle Rechte vorbehalten.",
+        "restaurant": "Restaurant",
+        "services": "Service"
     }
 }

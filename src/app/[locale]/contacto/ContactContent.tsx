@@ -1,12 +1,16 @@
-import Link from 'next/link';
-import type { Route } from 'next';
-// import { getContactInfo } from "@/app/lib/contact-utils"; // No usado actualmente
 import HoursSection from "@/app/components/HoursSection";
 import SocialMedia from '@/app/components/SocialMedia';
 import { getLocalizedData } from '@/app/lib/localization';
+import { PageHero } from '@/app/components/ui/PageHero';
+import { Section } from '@/app/components/ui/Section';
+import { SectionHeading } from '@/app/components/ui/SectionHeading';
+import { Container } from '@/app/components/ui/Container';
+import { ButtonLink } from '@/app/components/ui/Button';
+import { Icon } from '@/app/components/ui/Icon';
+import type { Route } from 'next';
 
 // Interfaz para datos desde Sanity
-interface ContactContent {
+export interface ContactContent {
   _id?: string;
   locale?: string;
   hero: {
@@ -67,12 +71,6 @@ interface ContactContent {
       description: string;
     }>;
   };
-  contactForm: {
-    title: string;
-    description?: string;
-    successMessage: string;
-    errorMessage: string;
-  };
   finalCta: {
     title: string;
     description: string;
@@ -90,8 +88,14 @@ interface ContactContentProps {
   locale: string;
 }
 
+function localizeHref(href: string, locale: string): string {
+  if (!href.startsWith('/')) return href;
+  if (href === `/${locale}` || href.startsWith(`/${locale}/`)) return href;
+  return `/${locale}${href}`;
+}
+
 export default function ContactContent({ content, locale }: ContactContentProps) {
-  const { href } = getLocalizedData(locale);
+  const { dict, href } = getLocalizedData(locale);
   const directMethods = content.contactInfo.contactMethods.filter(
     (method) =>
       method.type === 'phone' ||
@@ -100,203 +104,165 @@ export default function ContactContent({ content, locale }: ContactContentProps)
       method.link?.includes('wa.me') ||
       method.link?.includes('whatsapp')
   );
-  const actionableDirectMethods = directMethods.filter((method) => Boolean(method.link));
-  // const contactInfo = getContactInfo(); // Comentado temporalmente, se usa contenido de Sanity
 
   return (
-    <main className="container mx-auto px-4 py-8">
-      {/* Hero Section */}
-      <section className="text-center mb-12">
-        <div className="inline-block bg-gradient-to-r from-blue-100 to-blue-200 px-6 py-2 rounded-full mb-6">
-          <span className="text-blue-800 font-medium">{content.hero.badge}</span>
-        </div>
-        
-        <h1 className="text-5xl font-parisienne mb-4">
-          {content.hero.title}
-        </h1>
-        
-        <p className="text-xl text-gray-600 mb-8">
-          {content.hero.subtitle}
-        </p>
-        
-        {/* CTA para reservas */}
-        <div className="mt-8 p-6 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl inline-block">
-          <p className="text-blue-800 font-medium mb-4">
-            {content.reservationCta.title}
-          </p>
-          <p className="text-gray-700 mb-4">
-            {content.reservationCta.description}
-          </p>
-          <Link 
-            href={href('/reservas') as Route}
-            className="bg-blue-600 text-white font-bold py-3 px-6 rounded-full hover:bg-blue-700 transition-colors inline-block"
-          >
-            {content.reservationCta.buttonText}
-          </Link>
-        </div>
-      </section>
+    <div>
+      <PageHero
+        size="compact"
+        eyebrow={content.hero.badge}
+        title={content.hero.title}
+        subtitle={content.hero.subtitle}
+        imageSrc="/images/home/gavina_frontal.jpg"
+        imageAlt="Restaurant Banys La Gavina en Calella"
+      />
 
-      {/* Sección de Celebraciones */}
-      <section className="bg-gradient-to-br from-yellow-50 to-orange-100 rounded-2xl p-8 mb-12">
-        <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
-            {content.celebrationsSection.title}
-          </h2>
-          {content.celebrationsSection.subtitle && (
-            <p className="text-xl text-gray-600 mb-6">
-              {content.celebrationsSection.subtitle}
-            </p>
-          )}
-          <p className="text-lg text-gray-700 max-w-2xl mx-auto mb-8">
-            {content.celebrationsSection.description}
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {content.celebrationsSection.celebrationTypes.map((celebrationType, index) => (
-            <div key={index} className="bg-white p-6 rounded-xl shadow-md">
-              <div className="text-center mb-4">
-                <div 
-                  className="text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4"
-                  style={{ backgroundColor: celebrationType.iconColor }}
-                >
-                  <span className="material-icons-outlined text-2xl">{celebrationType.icon}</span>
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  {celebrationType.title}
-                </h3>
+      <Section tone="cream">
+        <Container>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
+            {/* CTA de reservas */}
+            <div className="flex flex-col justify-between rounded-card bg-sea-950 p-6 text-cream-50 sm:p-9">
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-300">
+                  {dict.nav.reservas}
+                </p>
+                <h2 className="font-display text-3xl leading-tight text-cream-50 sm:text-4xl">
+                  {content.reservationCta.title}
+                </h2>
+                <p className="mt-4 max-w-lg text-base leading-relaxed text-cream-100/75">
+                  {content.reservationCta.description}
+                </p>
               </div>
-              <ul className="text-gray-700 space-y-2">
-                {celebrationType.features.map((feature, featureIndex) => (
-                  <li key={featureIndex}>• {feature}</li>
+              <div className="mt-7">
+                <ButtonLink href={href('/reservas')} size="lg">
+                  {content.reservationCta.buttonText}
+                  <Icon name="arrow_forward" className="h-4 w-4" />
+                </ButtonLink>
+              </div>
+            </div>
+
+            {/* Información de contacto */}
+            <div className="rounded-card border border-sea-900/10 bg-white p-6 sm:p-8">
+              <h2 className="font-display text-2xl text-sea-900 sm:text-3xl">
+                {content.contactInfo.title}
+              </h2>
+              {content.contactInfo.subtitle && (
+                <p className="mt-2 text-sm text-sea-600">{content.contactInfo.subtitle}</p>
+              )}
+              {content.contactInfo.description && (
+                <p className="mt-3 text-sm leading-relaxed text-sea-700/80">
+                  {content.contactInfo.description}
+                </p>
+              )}
+
+              <ul className="mt-6 space-y-4">
+                {directMethods.map((method, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cream-50 text-terracotta-600">
+                      <Icon name={method.icon} className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-sea-500">
+                        {method.label}
+                      </h3>
+                      {method.link ? (
+                        <a
+                          href={method.link}
+                          className="text-base font-medium text-sea-900 transition-colors hover:text-terracotta-600"
+                          {...(method.link.startsWith('tel:')
+                            ? {}
+                            : { target: '_blank', rel: 'noopener noreferrer' })}
+                        >
+                          {method.value}
+                        </a>
+                      ) : (
+                        <p className="whitespace-pre-line text-base text-sea-700">{method.value}</p>
+                      )}
+                    </div>
+                  </li>
                 ))}
               </ul>
-            </div>
-          ))}
-        </div>
 
-        <div className="text-center mt-8">
-          <Link
-            href={href('/celebraciones') as Route}
-            className="bg-yellow-600 text-white font-bold py-3 px-8 rounded-full hover:bg-yellow-700 transition-colors inline-block"
-          >
-            {content.celebrationsSection.ctaText}
-          </Link>
-        </div>
-      </section>
-
-      <div className="grid md:grid-cols-2 gap-12">
-        {/* Información de Contacto */}
-        <section className="bg-white p-8 rounded-lg shadow-md">
-          <h2 className="text-2xl font-semibold mb-6 text-blue-800">
-            {content.contactInfo.title}
-          </h2>
-          {content.contactInfo.subtitle && (
-            <p className="text-gray-600 mb-4">{content.contactInfo.subtitle}</p>
-          )}
-          {content.contactInfo.description && (
-            <p className="text-gray-700 mb-6">{content.contactInfo.description}</p>
-          )}
-
-          <div className="space-y-4">
-            {directMethods.map((method, index) => (
-              <div key={index} className="flex items-center">
-                <span className="material-icons-outlined text-blue-600 text-2xl mr-3">
-                  {method.icon}
-                </span>
-                <div>
-                  <h3 className="font-semibold">{method.label}</h3>
-                  {method.link ? (
-                    <a 
-                      href={method.link} 
-                      className="text-blue-600 hover:text-blue-800"
-                      {...(method.link.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-                    >
-                      {method.value}
-                    </a>
-                  ) : (
-                    <p className="text-gray-600 whitespace-pre-line">{method.value}</p>
-                  )}
-                </div>
+              <div className="mt-6 border-t border-sea-900/10 pt-5">
+                <HoursSection locale={locale} showTitle className="" />
               </div>
-            ))}
 
-            {/* Horarios integrados */}
-            <div className="flex items-start">
-              <span className="material-icons-outlined text-blue-600 text-2xl mr-3 mt-1">schedule</span>
-              <div className="flex-1">
-                <HoursSection
-                  locale={locale}
-                  showTitle={true}
-                  className="text-gray-600"
-                />
+              <div className="mt-5 border-t border-sea-900/10 pt-5">
+                <SocialMedia theme="light" iconSize="large" />
               </div>
             </div>
-
-            <div className="flex justify-center pt-6">
-              <SocialMedia theme="light" iconSize="large" />
-            </div>
           </div>
-        </section>
+        </Container>
+      </Section>
 
-        {/* Contacto directo */}
-        <section className="bg-white p-8 rounded-2xl shadow-lg text-center">
-          <div className="bg-blue-600 text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
-            <span className="material-icons-outlined text-3xl">call</span>
-          </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-4">
-            Reservas por telefono y WhatsApp
-          </h3>
-          <p className="text-gray-600 mb-6">
-            Atendemos reservas y consultas por llamada o WhatsApp.
-          </p>
-          <div className="space-y-3">
-            {actionableDirectMethods.map((method, index) => (
-              <a
+      {/* Celebraciones */}
+      <Section tone="sand">
+        <Container>
+          <SectionHeading
+            align="center"
+            eyebrow={content.celebrationsSection.subtitle}
+            title={content.celebrationsSection.title}
+            intro={content.celebrationsSection.description}
+            className="mb-10 md:mb-14"
+          />
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+            {content.celebrationsSection.celebrationTypes.map((celebrationType, index) => (
+              <article
                 key={index}
-                href={method.link as string}
-                className="block text-2xl font-bold text-blue-600 hover:text-blue-800 transition-colors"
-                {...(method.link?.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                className="rounded-card border border-sea-900/10 bg-white p-6"
               >
-                {method.value}
-              </a>
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-600">
+                  <Icon name={celebrationType.icon} className="h-5 w-5" />
+                </div>
+                <h3 className="font-display text-xl leading-tight text-sea-900 sm:text-2xl">
+                  {celebrationType.title}
+                </h3>
+                <ul className="mt-4 space-y-2">
+                  {celebrationType.features.map((feature, featureIndex) => (
+                    <li key={featureIndex} className="flex items-start gap-2 text-sm text-sea-700">
+                      <Icon name="check" className="mt-0.5 h-4 w-4 text-terracotta-500" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
             ))}
           </div>
-        </section>
-      </div>
 
-      {/* CTA Final */}
-      <section className="text-center mt-16 p-8 bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl text-white">
-        <h2 className="text-3xl font-bold mb-4">
-          {content.finalCta.title}
-        </h2>
-        <p className="text-xl mb-8 text-blue-100">
-          {content.finalCta.description}
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          {content.finalCta.buttons.map((button, index) => (
-            <Link
-              key={index}
-              href={button.href as Route}
-              className={`
-                font-bold py-3 px-8 rounded-full transition-colors inline-flex items-center justify-center gap-2
-                ${button.variant === 'primary' 
-                  ? 'bg-white text-blue-600 hover:bg-blue-50' 
-                  : button.variant === 'secondary'
-                  ? 'bg-blue-500 text-white hover:bg-blue-400'
-                  : 'border-2 border-white text-white hover:bg-white hover:text-blue-600'
-                }
-              `}
-            >
-              {button.icon && (
-                <span className="material-icons-outlined text-xl">{button.icon}</span>
-              )}
-              {button.text}
-            </Link>
-          ))}
-        </div>
-      </section>
-    </main>
+          <div className="mt-9 text-center">
+            <ButtonLink href={href('/celebraciones')} variant="secondary" size="lg">
+              {content.celebrationsSection.ctaText}
+              <Icon name="arrow_forward" className="h-4 w-4" />
+            </ButtonLink>
+          </div>
+        </Container>
+      </Section>
+
+      {/* CTA final */}
+      <Section tone="cream">
+        <Container className="max-w-3xl text-center">
+          <h2 className="font-display text-3xl leading-tight text-sea-900 sm:text-4xl md:text-5xl">
+            {content.finalCta.title}
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-sea-700/80 sm:text-lg">
+            {content.finalCta.description}
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
+            {content.finalCta.buttons.map((button, index) => (
+              <ButtonLink
+                key={index}
+                href={localizeHref(button.href, locale) as Route}
+                variant={button.variant === 'primary' ? 'primary' : button.variant === 'secondary' ? 'secondary' : 'secondary'}
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                {button.icon && <Icon name={button.icon} className="h-4 w-4" />}
+                {button.text}
+              </ButtonLink>
+            ))}
+          </div>
+        </Container>
+      </Section>
+    </div>
   );
 }

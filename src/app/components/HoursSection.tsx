@@ -1,4 +1,5 @@
-import { client } from '../../../sanity/client';
+import { cache } from 'react';
+import { sanityFetch } from '../../../sanity/client';
 import { hoursContentQuery } from '../../../sanity/queries';
 
 interface HoursSectionProps {
@@ -28,6 +29,13 @@ interface HoursContent {
   isActive?: boolean;
 }
 
+const getHoursContent = cache((locale: string) =>
+  sanityFetch<HoursContent>(hoursContentQuery, {
+    params: { locale },
+    tags: ['hours'],
+  })
+);
+
 export default async function HoursSection({
   locale,
   className = '',
@@ -35,14 +43,8 @@ export default async function HoursSection({
   iconOnly = false,
   isFooter = false
 }: HoursSectionProps) {
-  // Obtener horarios desde Sanity en el servidor
-  let hoursData: HoursContent | null = null;
-
-  try {
-    hoursData = await client.fetch(hoursContentQuery, { locale });
-  } catch (error) {
-    console.warn('⚠️ No se pudo obtener horarios desde Sanity:', error);
-  }
+  // Obtener horarios desde Sanity en el servidor (deduplicado por petición)
+  const hoursData = await getHoursContent(locale);
 
   if (!hoursData) {
     // Fallback si no hay datos en Sanity
@@ -75,9 +77,9 @@ export default async function HoursSection({
       );
     }
 
-    const titleClass = isFooter ? "font-semibold mb-1 text-white text-sm" : "font-semibold mb-2 text-gray-900";
-    const daysClass = isFooter ? "text-gray-300 text-sm" : "text-gray-600 text-lg";
-    const hoursClass = isFooter ? "text-gray-100 text-sm font-light" : "text-amber-600 text-3xl font-light tracking-wide";
+    const titleClass = isFooter ? "mb-1 text-sm font-semibold text-cream-50" : "mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600";
+    const daysClass = isFooter ? "text-sm text-cream-100/75" : "text-base text-sea-700";
+    const hoursClass = isFooter ? "mt-1 text-sm font-medium text-cream-50" : "mt-1 font-display text-3xl text-sea-900";
 
     return (
       <div className={className}>
@@ -120,11 +122,11 @@ export default async function HoursSection({
   }
 
   // Modo completo (para página de contacto o footer)
-  const titleClass = isFooter ? "font-semibold mb-1 text-white text-sm" : "font-semibold mb-2 text-gray-900";
-  const subtitleClass = isFooter ? "text-gray-300 text-xs mb-2" : "text-gray-600 text-sm mb-3";
+  const titleClass = isFooter ? "mb-1 text-sm font-semibold text-cream-50" : "mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-terracotta-600";
+  const subtitleClass = isFooter ? "mb-2 text-xs text-cream-100/60" : "mb-3 text-sm text-sea-600";
   const sectionClass = isFooter ? "mb-1" : "mb-3";
-  const daysClass = isFooter ? "text-gray-300 text-sm" : "text-gray-600 text-lg mb-2";
-  const hoursClass = isFooter ? "text-gray-100 text-sm font-light" : "text-amber-600 text-3xl font-light tracking-wide";
+  const daysClass = isFooter ? "text-sm text-cream-100/75" : "mb-2 text-base text-sea-700";
+  const hoursClass = isFooter ? "mt-1 text-sm font-medium text-cream-50" : "mt-1 font-display text-3xl text-sea-900";
 
   return (
     <div className={className}>

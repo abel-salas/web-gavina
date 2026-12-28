@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { getLocalizedData } from "@/app/lib/localization";
 import { generatePageMetadata, getValidLocale } from '@/seo';
-import { client } from '../../../../sanity/client';
-import { menuItemsQuery, menuContentQuery } from '../../lib/sanity/contentQueries';
+import { sanityFetch } from '../../../../sanity/client';
+import { menuItemsQuery, menuContentQuery } from '../../../../sanity/queries';
 import { getLocalizedText } from '../../lib/sanity/contentTypes';
+import type { MenuContent as MenuContentType, MenuItem } from '../../lib/sanity/contentTypes';
 import MenuContent from '@/app/[locale]/carta/MenuContent';
 import { generateMenuSchema } from '@/seo/generators/advanced-schema';
 
@@ -34,32 +35,25 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
   const { dict } = getLocalizedData(locale);
 
   // Obtener items del menú y contenido desde Sanity
-  let menuItems = [];
-  let menuContentData = [];
-
-  try {
-    [menuItems, menuContentData] = await Promise.all([
-      client.fetch(menuItemsQuery),
-      client.fetch(menuContentQuery)
-    ]);
-  } catch (error) {
-    console.warn('⚠️ No se pudo obtener contenido del menú desde Sanity:', error);
-  }
+  const [menuItemsResult, menuContentResult] = await Promise.all([
+    sanityFetch<MenuItem[]>(menuItemsQuery, { tags: ['menu'] }),
+    sanityFetch<MenuContentType[]>(menuContentQuery, { tags: ['menu'] })
+  ]);
+  const menuItems = menuItemsResult ?? [];
+  const menuContentData = menuContentResult ?? [];
 
   // Solo mostrar si hay datos de Sanity
   if (menuItems.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col justify-center items-center bg-gradient-to-b from-slate-50 to-white text-center px-4">
-        <h1 className="text-3xl font-bold text-slate-800 mb-4">{dict.menu?.title || 'Menú'}</h1>
-        <p className="text-slate-600 mb-8">El menú se está actualizando. Por favor, vuelve pronto.</p>
-        <div className="w-24 h-1 bg-gradient-to-r from-cyan-600 to-blue-600 mx-auto rounded-full" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-5 text-center">
+        <h1 className="mb-4 font-display text-4xl text-sea-900">{dict.menu?.title || 'Menú'}</h1>
+        <p className="max-w-md text-sea-700">{dict.menu?.updating || 'El menú se está actualizando. Por favor, vuelve pronto.'}</p>
       </div>
     );
   }
 
   // Transformar array de menuItems en objeto por categorías
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const menuDataByCategory = menuItems.reduce((acc: any, item: any) => {
+  const menuDataByCategory = menuItems.reduce<Record<string, { title: string; items: Array<{ name: string; description: string; price: string; recommended?: boolean; allergens: string[]; image: string | null; imageAlt: string }> }>>((acc, item) => {
     const category = item.category || 'others';
     if (!acc[category]) {
       acc[category] = {
@@ -70,9 +64,9 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
 
     // Transformar el item de Sanity al formato esperado
     acc[category].items.push({
-      name: item.name?.[locale] || item.name?.es || item.name?.en || 'Sin nombre',
-      description: item.description?.[locale] || item.description?.es || item.description?.en || '',
-      price: item.price || 'Consultar',
+      name: getLocalizedText(item.name, locale, dict.menu?.unnamed || 'Sin nombre'),
+      description: getLocalizedText(item.description, locale, ''),
+      price: item.price || dict.menu?.askPrice || 'Consultar',
       recommended: item.recommended || false,
       allergens: item.allergens || [],
       image: item.image?.asset?.url || null,
@@ -83,7 +77,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
   }, {});
 
   // Procesar datos del contenido del menú (hero section)
-  const homeMainSection = menuContentData.find((section: { sectionId: string }) => section.sectionId === 'hero');
+  const homeMainSection = menuContentData.find((section) => section.sectionId === 'hero');
   const menuContentInfo = {
     title: homeMainSection ? getLocalizedText(homeMainSection.heroTitle, locale, dict.menu?.title || '') : dict.menu?.title || '',
     subtitle: homeMainSection ? getLocalizedText(homeMainSection.heroSubtitle, locale, dict.menu?.subtitle || '') : dict.menu?.subtitle || '',
@@ -91,13 +85,20 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
     backgroundImage: homeMainSection?.heroBackgroundImage?.asset?.url || '/images/menu/mesa_carta.jpg'
   };
 
+  const schemaMenuItems = menuItems.map((item) => ({
+    name: getLocalizedText(item.name, locale, dict.menu?.unnamed || 'Sin nombre'),
+    description: getLocalizedText(item.description, locale, ''),
+    price: item.price,
+    category: item.category,
+  }));
+
   return (
     <>
       {/* Menu Schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: generateMenuSchema(validLocale),
+          __html: generateMenuSchema(validLocale, schemaMenuItems),
         }}
       />
       <MenuContent dict={dict} menuData={menuDataByCategory} menuContent={menuContentInfo} />

@@ -65,7 +65,10 @@
             }
         },
         "view_full_menu": "View Full Menu",
-        "recommended": "Recommended"
+        "recommended": "Recommended",
+        "updating": "The menu is being updated. Please check back soon.",
+        "unnamed": "Unnamed",
+        "askPrice": "Ask"
     },
     "contact": {
         "title": "Contact",
@@ -74,7 +77,6 @@
         "metaTitle": "Contact - Gavina Restaurant | Reservations and Inquiries",
         "metaDescription": "Contact Gavina Restaurant for reservations, inquiries or information. We serve you with the best disposition.",
         "info_section": "Contact Information",
-        "form_section": "Send us a Message",
         "fields": {
             "address": "Address",
             "phone": "Phone",
@@ -82,17 +84,15 @@
             "schedule": "Schedule",
             "parking": "Access",
             "parking_description": "Call us for access details",
-            "follow_us": "Follow us on social media",
-            "name": "Name",
-            "email": "Email",
-            "message": "Message",
-            "send_button": "Send Message"
+            "follow_us": "Follow us on social media"
         },
         "whatsapp": {
             "title": "WhatsApp Reservations",
             "description": "You can also book your table directly via WhatsApp",
             "button": "Book via WhatsApp"
-        }
+        },
+        "directTitle": "Reservations by phone and WhatsApp",
+        "directSubtitle": "We handle reservations and enquiries by phone or WhatsApp."
     },
     "about": {
         "features": [
@@ -195,7 +195,8 @@
             "subtitle": "More than 65 years of gastronomic tradition await you on the seafront",
             "menu_button": "View Our Menu",
             "contact_button": "Book a Table"
-        }
+        },
+        "timelineTitle": "Timeline"
     },
     "sections": {
         "about": {
@@ -380,7 +381,8 @@
             "more_info": "More Information",
             "whatsapp_reserve": "Reserve via WhatsApp",
             "contact": "Contact"
-        }
+        },
+        "unavailable": "Content is not available right now."
     },
     "footer": {
         "description": "Restaurant Banys La Gavina, family tradition since 1958 on the seafront in Calella.",
@@ -390,6 +392,8 @@
         },
         "language_selector": "Language",
         "privacy_policy": "Privacy Policy",
-        "copyright": "© 2025 Restaurant Banys La Gavina. All rights reserved."
+        "copyright": "© 2025 Restaurant Banys La Gavina. All rights reserved.",
+        "restaurant": "Restaurant",
+        "services": "Services"
     }
 }

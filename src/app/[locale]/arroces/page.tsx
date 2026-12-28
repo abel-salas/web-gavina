@@ -1,36 +1,33 @@
 import ArrocesContent from './ArrocesContent';
-import { generatePageMetadata } from '@/seo/generators/metadata';
-import { generateRestaurantJsonLd } from '@/seo/generators/json-ld';
+import { generatePageMetadata, getValidLocale } from '@/seo';
 
-// Función para cargar traducciones específicas de arroces
+// Función para cargar traducciones específicas de arroces con fallback seguro
 async function loadArrocesTranslations(locale: string) {
-  const arrocesTranslations = await import(`@/app/translations/arroces/${locale}.json`);
-  return arrocesTranslations.default || arrocesTranslations;
+  try {
+    const arrocesTranslations = await import(`@/app/translations/arroces/${locale}.json`);
+    return arrocesTranslations.default || arrocesTranslations;
+  } catch {
+    const fallback = await import(`@/app/translations/arroces/es.json`);
+    return fallback.default || fallback;
+  }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const validLocale = getValidLocale(locale);
   return generatePageMetadata({
-    locale: locale as 'es' | 'en' | 'ca' | 'nl' | 'de',
-    page: 'arroces'
+    locale: validLocale,
+    page: 'arroces',
+    path: '/arroces'
   });
 }
 
 export default async function ArrocesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  const validLocale = getValidLocale(locale);
 
   // Cargar traducciones específicas de arroces
-  const arrocesTranslations = await loadArrocesTranslations(locale);
+  const arrocesTranslations = await loadArrocesTranslations(validLocale);
 
-  const jsonLD = generateRestaurantJsonLd(locale as 'es' | 'en' | 'ca' | 'nl' | 'de');
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLD) }}
-      />
-      <ArrocesContent arrocesData={arrocesTranslations} />
-    </>
-  );
+  return <ArrocesContent arrocesData={arrocesTranslations} locale={validLocale} />;
 }

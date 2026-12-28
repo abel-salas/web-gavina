@@ -1,10 +1,11 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { AnimatedSection } from '../animations/AnimatedSection';
+import { CONTACT_INFO } from '@/app/lib/contact-info';
+import { Container } from '../ui/Container';
+import { ButtonLink } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 
 interface LocationSectionProps {
+  locale?: string;
   title: string;
   backgroundImage?: string;
   backgroundAlt?: string;
@@ -14,77 +15,95 @@ interface LocationSectionProps {
   descript_seo?: string;
 }
 
+const DIRECTIONS_LABELS: Record<string, string> = {
+  es: 'Cómo llegar',
+  en: 'Get directions',
+  ca: 'Com arribar',
+  de: 'Wegbeschreibung',
+  nl: 'Routebeschrijving',
+};
+
+const MAPS_URL =
+  'https://www.google.com/maps/search/?api=1&query=Restaurant+Banys+La+Gavina+Calella';
+
 export function LocationSection({
+  locale = 'es',
   title,
   backgroundImage,
   backgroundAlt,
   subtitle,
   description,
   descript_seo_1,
-  descript_seo
+  descript_seo,
 }: LocationSectionProps) {
   return (
-    <section className="location-section py-20 bg-white">
-      <div className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-8 items-center">
+    <section className="bg-cream-100 py-14 md:py-24">
+      <Container>
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
-            <AnimatedSection direction="right">
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-                {title}
-              </h2>
-              {subtitle && (
-                <p className="text-xl text-gray-600 mb-4 font-medium">
-                  {subtitle}
-                </p>
-              )}
-              {descript_seo && (
-                <p className="text-xl text-gray-600 mb-4 font-medium">
-                  {descript_seo}
-                </p>
-              )}
-              {descript_seo_1 && (
-                <p className="text-xl text-gray-600 mb-4 font-medium">
-                  {descript_seo_1}
-                </p>
-              )}
-            </AnimatedSection>
-
-            <AnimatedSection direction="right" delay={0.2}>
-              <p className="text-xl text-gray-700">
-                {description || "Ubicado en el corazón de la costa mediterránea, nuestro restaurante ofrece vistas espectaculares al mar mientras disfrutas de nuestra exquisita gastronomía."}
+            {subtitle && (
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-600">
+                {subtitle}
               </p>
-            </AnimatedSection>
+            )}
+            <h2 className="font-display text-3xl leading-tight text-sea-900 sm:text-4xl md:text-5xl">
+              {title}
+            </h2>
+            {description && (
+              <p className="mt-4 text-base leading-relaxed text-sea-700 sm:text-lg">
+                {description}
+              </p>
+            )}
+            {descript_seo && (
+              <p className="mt-4 text-sm leading-relaxed text-sea-700/80 sm:text-base">
+                {descript_seo}
+              </p>
+            )}
+            {descript_seo_1 && (
+              <p className="mt-3 text-sm leading-relaxed text-sea-700/80 sm:text-base">
+                {descript_seo_1}
+              </p>
+            )}
+
+            <div className="mt-6 space-y-2 text-sm text-sea-700">
+              <p className="flex items-start gap-2.5">
+                <Icon name="place" className="mt-0.5 h-4 w-4 text-terracotta-600" />
+                <span>{CONTACT_INFO.address}</span>
+              </p>
+              <p className="flex items-center gap-2.5">
+                <Icon name="phone" className="h-4 w-4 text-terracotta-600" />
+                <a href={`tel:${CONTACT_INFO.phone.replace(/\s/g, '')}`} className="hover:text-terracotta-600">
+                  {CONTACT_INFO.phone}
+                </a>
+              </p>
+            </div>
+
+            <div className="mt-7">
+              <ButtonLink href={MAPS_URL} variant="secondary" target="_blank" rel="noopener noreferrer">
+                {DIRECTIONS_LABELS[locale] || DIRECTIONS_LABELS.es}
+                <Icon name="arrow_forward" className="h-4 w-4" />
+              </ButtonLink>
+            </div>
           </div>
 
-          <AnimatedSection direction="left" delay={0.3}>
-            <motion.div
-              className="aspect-[4/3] rounded-2xl shadow-2xl relative overflow-hidden"
-              whileHover={{ scale: 1.02 }}
-            >
-              {backgroundImage ? (
-                <Image
-                  src={backgroundImage}
-                  alt={backgroundAlt || 'Vista del restaurante'}
-                  fill
-                  className="object-cover"
-                  quality={90}
-                />
-              ) : (
-                <div className="aspect-[4/3] bg-gradient-to-br from-blue-400 to-green-500 rounded-2xl shadow-2xl relative overflow-hidden">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center text-white">
-                      <div className="text-8xl mb-4">
-                        <span className="material-icons-outlined" style={{ fontSize: '5rem' }}>place</span>
-                      </div>
-                      <p className="text-xl font-semibold">Vista del Restaurante</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </AnimatedSection>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-cream-200">
+            {backgroundImage ? (
+              <Image
+                src={backgroundImage}
+                alt={backgroundAlt || 'Ubicación del restaurante Banys La Gavina'}
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                quality={82}
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-sea-300">
+                <Icon name="place" className="h-14 w-14" />
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

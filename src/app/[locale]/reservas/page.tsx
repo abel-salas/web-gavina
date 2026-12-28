@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { generatePageMetadata, getValidLocale } from '@/seo';
-import { client } from '../../../../sanity/client';
+import { sanityFetch } from '../../../../sanity/client';
 import { reservasContentQuery } from '../../../../sanity/queries';
-import ReservasContent from './ReservasContent';
+import ReservasContent, { type ReservasContent as ReservasContentData } from './ReservasContent';
 
 export async function generateMetadata({
     params
@@ -13,15 +13,11 @@ export async function generateMetadata({
     const validLocale = getValidLocale(locale);
 
     // Obtener SEO desde Sanity con manejo de errores
-    let reservasData = null;
-    let seoData = null;
-
-    try {
-        reservasData = await client.fetch(reservasContentQuery, { locale: validLocale });
-        seoData = reservasData?.seo;
-    } catch (error) {
-        console.warn('⚠️ No se pudo obtener SEO de reservas desde Sanity:', error);
-    }
+    const reservasData = await sanityFetch<ReservasContentData>(
+        reservasContentQuery,
+        { params: { locale: validLocale }, tags: ['reservas'] }
+    );
+    const seoData = reservasData?.seo;
 
     return generatePageMetadata({
         locale: validLocale,
@@ -41,13 +37,10 @@ export default async function ReservasPage({
     const validLocale = getValidLocale(locale);
 
     // Obtener contenido desde Sanity con manejo de errores
-    let reservasContent = null;
-
-    try {
-        reservasContent = await client.fetch(reservasContentQuery, { locale: validLocale });
-    } catch (error) {
-        console.warn('⚠️ No se pudo obtener contenido de reservas desde Sanity:', error);
-    }
+    const reservasContent = await sanityFetch<ReservasContentData>(
+        reservasContentQuery,
+        { params: { locale: validLocale }, tags: ['reservas'] }
+    );
 
     return <ReservasContent locale={validLocale} content={reservasContent} />;
 }

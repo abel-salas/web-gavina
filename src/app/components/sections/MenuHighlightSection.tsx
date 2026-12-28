@@ -1,10 +1,9 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import Link from 'next/link';
 import Image from 'next/image';
-import type { Route } from 'next';
-import { AnimatedSection, StaggerContainer, StaggerItem } from '../animations/AnimatedSection';
+import { Section } from '../ui/Section';
+import { Container } from '../ui/Container';
+import { SectionHeading } from '../ui/SectionHeading';
+import { ButtonLink } from '../ui/Button';
+import { Icon } from '../ui/Icon';
 
 interface MenuHighlightProps {
   title: string;
@@ -15,7 +14,6 @@ interface MenuHighlightProps {
     price: string;
   }>;
   menuHref: string;
-  specialtiesHref?: string;
   viewMenuText?: string;
   specialtyImages?: {
     arroces?: string;
@@ -25,129 +23,77 @@ interface MenuHighlightProps {
   };
 }
 
-export function MenuHighlightSection({ title, subtitle, specialties, menuHref, specialtiesHref, viewMenuText, specialtyImages }: MenuHighlightProps) {
-  // Mapear los datos de especialidades a un formato con imágenes
-  const dishes = specialties.map((specialty, index) => {
-    const fallbackImages = [
-      "/images/home/paellas.jpg",
-      "/images/home/mariscos.jpg",
-      "/images/home/pescado.jpg",
-      "/images/home/carne_brasa.jpg"
-    ];
+export function MenuHighlightSection({
+  title,
+  subtitle,
+  specialties,
+  menuHref,
+  viewMenuText,
+  specialtyImages,
+}: MenuHighlightProps) {
+  const fallbackImages = [
+    '/images/home/paellas.jpg',
+    '/images/home/mariscos.jpg',
+    '/images/home/pescado.jpg',
+    '/images/home/carne_brasa.jpg',
+  ];
+  const imageKeys = ['arroces', 'mariscos', 'pescados', 'carnes'] as const;
 
-    const imageKeys = ['arroces', 'mariscos', 'pescados', 'carnes'] as const;
-    const backgroundImage = specialtyImages?.[imageKeys[index]] || fallbackImages[index];
-
-    return {
-      name: specialty.name,
-      description: specialty.description,
-      price: specialty.price,
-      backgroundImage,
-      fallbackImage: fallbackImages[index]
-    };
-  });
+  const dishes = specialties.map((specialty, index) => ({
+    ...specialty,
+    backgroundImage: specialtyImages?.[imageKeys[index]] || fallbackImages[index] || fallbackImages[0],
+  }));
 
   return (
-    <section className="menu-highlight-section py-20 bg-gray-900 text-white relative overflow-hidden">
-      {/* Background pattern */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-        }} />
-      </div>
+    <Section tone="sea">
+      <Container>
+        <SectionHeading
+          tone="light"
+          align="center"
+          title={title}
+          intro={
+            subtitle ||
+            'Descubre algunos de nuestros platos más populares, elaborados con pasión y los mejores ingredientes'
+          }
+          className="mb-10 md:mb-14"
+        />
 
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16">
-          <AnimatedSection direction="down">
-            {specialtiesHref ? (
-              <Link href={specialtiesHref as Route}>
-                <h2 className="text-5xl md:text-6xl font-parisienne mb-6 hover:text-yellow-400 transition-colors cursor-pointer">
-                  {title}
-                </h2>
-              </Link>
-            ) : (
-              <h2 className="text-5xl md:text-6xl font-parisienne mb-6">
-                {title}
-              </h2>
-            )}
-          </AnimatedSection>
-          <AnimatedSection direction="up" delay={0.2}>
-            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-              {subtitle || "Descubre algunos de nuestros platos más populares, elaborados con pasión y los mejores ingredientes"}
-            </p>
-          </AnimatedSection>
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-6">
+          {dishes.map((dish, index) => (
+            <article
+              key={index}
+              className="group relative h-[24rem] min-w-[78%] snap-center overflow-hidden rounded-card bg-sea-900 sm:min-w-0"
+            >
+              <Image
+                src={dish.backgroundImage}
+                alt={dish.name}
+                fill
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 78vw"
+                quality={82}
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-sea-950/90 via-sea-950/35 to-transparent"
+                aria-hidden="true"
+              />
+              <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-6">
+                <h3 className="font-display text-2xl leading-tight text-cream-50">{dish.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-cream-100/80">{dish.description}</p>
+                {dish.price && (
+                  <p className="mt-3 font-display text-2xl text-terracotta-300">{dish.price}</p>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
 
-        <StaggerContainer className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          {dishes.map((dish, index) => (
-            <StaggerItem key={index}>
-              <motion.div
-                className="relative rounded-2xl overflow-hidden h-80 group cursor-pointer"
-                whileHover={{
-                  y: -10,
-                  boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)"
-                }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {/* Imagen de fondo */}
-                <div className="absolute inset-0">
-                  <Image
-                    src={dish.backgroundImage}
-                    alt={dish.name}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    quality={90}
-                  />
-                  {/* Overlay gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                </div>
-
-                {/* Contenido */}
-                <div className="relative z-10 h-full flex flex-col justify-end p-6">
-                  <h3 className="text-2xl font-bold mb-2 text-white">
-                    {dish.name}
-                  </h3>
-                  <p className="text-gray-200 text-sm mb-4 leading-relaxed">
-                    {dish.description}
-                  </p>
-                  <div className="flex justify-between items-center">
-                    <span className="text-2xl font-bold text-yellow-400">
-                      {dish.price}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-
-        <AnimatedSection direction="scale" delay={0.6}>
-          <div className="text-center">
-            <motion.div
-              className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold text-lg rounded-full shadow-xl hover:shadow-yellow-500/25 transition-all duration-300 cursor-pointer"
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 25px 50px -12px rgba(245, 158, 11, 0.5)"
-              }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Link
-                href={menuHref as Route}
-                className="contents"
-              >
-                {viewMenuText || 'Ver Menú Completo'}
-                <motion.span
-                  className="ml-2 flex items-center"
-                  animate={{ x: [0, 5, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                >
-                  <span className="material-icons-outlined">arrow_forward</span>
-                </motion.span>
-              </Link>
-            </motion.div>
-          </div>
-        </AnimatedSection>
-      </div>
-    </section>
+        <div className="mt-10 text-center">
+          <ButtonLink href={menuHref} size="lg">
+            {viewMenuText || 'Ver Carta'}
+            <Icon name="arrow_forward" className="h-4 w-4" />
+          </ButtonLink>
+        </div>
+      </Container>
+    </Section>
   );
 }

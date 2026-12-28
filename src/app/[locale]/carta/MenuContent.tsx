@@ -3,6 +3,11 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { MenuCategory, Dictionary } from '@/app/lib/dictionary.models';
+import { PageHero } from '@/app/components/ui/PageHero';
+import { Section } from '@/app/components/ui/Section';
+import { Container } from '@/app/components/ui/Container';
+import { Modal } from '@/app/components/ui/Modal';
+import { Icon } from '@/app/components/ui/Icon';
 
 interface MenuContentInfo {
     title: string;
@@ -25,35 +30,66 @@ interface ModalState {
     imageAlt: string;
 }
 
+const ALLERGEN_ICONS: Record<string, string> = {
+    gluten: 'grass',
+    shellfish: 'set_meal',
+    fish: 'phishing',
+    dairy: 'local_drink',
+    eggs: 'egg',
+    nuts: 'nature',
+    soy: 'eco',
+    celery: 'local_florist',
+    mustard: 'spa',
+    sesame: 'grain',
+    sulfites: 'science',
+};
+
+const VIEW_PHOTO_LABELS: Record<string, string> = {
+    es: 'Ver foto',
+    en: 'View photo',
+    ca: 'Veure foto',
+    de: 'Foto ansehen',
+    nl: 'Foto bekijken',
+};
+
+const CLOSE_LABELS: Record<string, string> = {
+    es: 'Cerrar',
+    en: 'Close',
+    ca: 'Tancar',
+    de: 'Schließen',
+    nl: 'Sluiten',
+};
+
 export default function MenuContent({ dict, menuData, menuContent }: MenuContentProps) {
     const [modal, setModal] = useState<ModalState>({
         isOpen: false,
         imageSrc: '',
         title: '',
         imageAlt: '',
-        description: ''
+        description: '',
     });
 
-    // Definir el orden deseado de las categorías (7, 6, 5, 4, 3, 2, 1)
+    const locale = (dict.seo?.locale || 'es').slice(0, 2);
+
+    // Orden editorial de las categorías
     const categoryOrder = ['drinks', 'desserts', 'fish', 'meat', 'rice', 'salads', 'starters'];
 
-    // Convertir el objeto de categorías a array con orden específico
     const categories = categoryOrder
-        .map(key => ({
+        .map((key) => ({
             key,
-            data: menuData[key] as MenuCategory
+            data: menuData[key] as MenuCategory,
         }))
-        .filter(category => category.data && category.data.items && category.data.items.length > 0)
+        .filter((category) => category.data && category.data.items && category.data.items.length > 0)
         .reverse();
 
     const openModal = (item: { name: string; image?: string | null; imageAlt?: string }) => {
-        if (!item.image) return; // Solo abrir modal si hay imagen
+        if (!item.image) return;
         setModal({
             isOpen: true,
             imageSrc: item.image,
             title: item.name,
             imageAlt: item.imageAlt || item.name,
-            description: ''
+            description: '',
         });
     };
 
@@ -63,212 +99,170 @@ export default function MenuContent({ dict, menuData, menuContent }: MenuContent
             imageSrc: '',
             title: '',
             imageAlt: '',
-            description: ''
+            description: '',
         });
     };
 
-    // Allergen mapping for display with translations
     const getAllergenLabel = (allergen: string) => {
         return dict.menu?.allergens?.types?.[allergen as keyof typeof dict.menu.allergens.types] || allergen;
     };
 
-    const allergenIcons: Record<string, string> = {
-        gluten: 'grass',
-        shellfish: 'set_meal',
-        fish: 'phishing',
-        dairy: 'local_drink',
-        eggs: 'egg',
-        nuts: 'nature',
-        soy: 'eco',
-        celery: 'local_florist',
-        mustard: 'spa',
-        sesame: 'grain',
-        sulfites: 'science'
-    };
-
-    // Colores específicos para cada alérgeno basados en el ingrediente real
-    const allergenColors: Record<string, { bg: string; text: string }> = {
-        gluten: { bg: 'bg-amber-100', text: 'text-amber-800' }, // Dorado como el trigo
-        shellfish: { bg: 'bg-red-100', text: 'text-red-800' }, // Rojo como las gambas cocidas
-        fish: { bg: 'bg-blue-100', text: 'text-blue-800' }, // Azul como el mar
-        dairy: { bg: 'bg-slate-100', text: 'text-slate-800' }, // Blanco como la leche
-        eggs: { bg: 'bg-orange-100', text: 'text-orange-800' }, // Naranja/marrón como la yema
-        nuts: { bg: 'bg-yellow-100', text: 'text-yellow-800' }, // Amarillo como las almendras
-        soy: { bg: 'bg-green-100', text: 'text-green-800' }, // Verde como la soja
-        celery: { bg: 'bg-lime-100', text: 'text-lime-800' }, // Verde lima como el apio
-        mustard: { bg: 'bg-yellow-200', text: 'text-yellow-900' }, // Amarillo intenso como la mostaza
-        sesame: { bg: 'bg-stone-100', text: 'text-stone-800' }, // Beige como las semillas
-        sulfites: { bg: 'bg-purple-100', text: 'text-purple-800' } // Púrpura como químico
-    };
-
     return (
         <>
-            <main className="pt-12">
-                {/* Content */}
-                <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-                    <h1 className="text-5xl md:text-6xl font-parisienne mb-6">
-                        {menuContent?.title || dict.menu?.title || "Nuestra Carta"}
-                    </h1>
-                    <p className="text-xl mb-8 max-w-3xl mx-auto">
-                        {menuContent?.subtitle || dict.menu?.subtitle || "Cocina mediterránea inspirada en los productos del mar"}
-                    </p>
-                </div>
+            <PageHero
+                size="compact"
+                title={menuContent?.title || dict.menu?.title || 'Nuestra Carta'}
+                subtitle={menuContent?.subtitle || dict.menu?.subtitle || ''}
+                imageSrc={menuContent?.backgroundImage || '/images/menu/mesa_carta.jpg'}
+                imageAlt="Carta del restaurante Banys La Gavina"
+            />
 
-                <div className="container mx-auto px-4 py-8">
-                    <section className="grid lg:grid-cols-2 gap-8">
+            <Section tone="cream">
+                <Container>
+                    {(menuContent?.description || dict.menu?.description) && (
+                        <p className="mx-auto mb-10 max-w-3xl text-center font-display text-xl italic leading-relaxed text-sea-700 sm:mb-14 sm:text-2xl">
+                            {menuContent?.description || dict.menu?.description}
+                        </p>
+                    )}
+
+                    <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
                         {categories.map(({ key, data }) => (
-                            <article key={key} className="bg-white p-6 rounded-lg shadow-md">
-                                <div className="mb-6">
-                                    <h2 className="text-2xl font-semibold mb-2 text-blue-800">{data.title}</h2>
+                            <article
+                                key={key}
+                                id={`cat-${key}`}
+                                className="rounded-card border border-sea-900/10 bg-white p-5 sm:p-7"
+                            >
+                                <div className="mb-4 border-b border-sea-900/10 pb-4">
+                                    <h2 className="font-display text-2xl text-sea-900 sm:text-3xl">{data.title}</h2>
                                     {data.subtitle && (
-                                        <p className="text-sm text-gray-500 italic">{data.subtitle}</p>
+                                        <p className="mt-1 font-display text-base italic text-sea-600">{data.subtitle}</p>
                                     )}
                                 </div>
-                                <div className="space-y-4">
-                                    {data.items.map((item: MenuCategory['items'][0], index: number) => (
-                                        <div
-                                            key={index}
-                                            className={`border-b pb-4 last:border-b-0 p-2 rounded transition-colors ${item.image ? 'cursor-pointer hover:bg-gray-50' : ''}`}
-                                            onClick={() => item.image && openModal(item)}
-                                        >
-                                            <div className="flex justify-between items-start mb-2">
-                                                <h3 className={`font-medium text-gray-900 flex-1 transition-colors ${item.image ? 'hover:text-blue-600' : ''}`}>
-                                                    {item.name}
-                                                    {item.recommended && (
-                                                        <span className="ml-2 text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">
-                                                            {dict.menu?.recommended || 'Recomendado'}
-                                                        </span>
-                                                    )}
-                                                    {item.image && (
-                                                        <span className="ml-2 text-blue-500 hover:text-blue-700 transition-colors inline-flex items-center align-middle" title="Ver imagen del plato">
-                                                            <span className="material-icons-outlined text-[16px] leading-none">photo_camera</span>
-                                                        </span>
-                                                    )}
-                                                </h3>
-                                                <span className="text-blue-600 font-semibold ml-4">{item.price}</span>
-                                            </div>
-                                            <p className="text-gray-600 text-sm">{item.description}</p>
-
-                                            {/* Allergens */}
-                                            {item.allergens && item.allergens.length > 0 && (
-                                                <div className="mt-2 flex flex-wrap gap-1">
-                                                    <span className="text-xs text-gray-500 mr-2">
-                                                        {dict.menu?.allergens?.label || 'Alérgenos:'}
-                                                    </span>
-                                                    {item.allergens.map((allergen: string, allergenIndex: number) => {
-                                                        const colors = allergenColors[allergen] || { bg: 'bg-gray-100', text: 'text-gray-800' };
-                                                        return (
-                                                            <span
-                                                                key={allergenIndex}
-                                                                className={`inline-flex items-center text-[10px] ${colors.bg} ${colors.text} px-1.5 py-0.5 rounded-full`}
-                                                                title={getAllergenLabel(allergen)}
-                                                            >
-                                                            <span className="material-icons-outlined text-[14px] leading-none" style={{ fontSize: '14px', lineHeight: '14px' }}>
-                                                                {allergenIcons[allergen] || 'warning'}
+                                <ul className="divide-y divide-sea-900/10">
+                                    {data.items.map((item, index) => {
+                                        const allergens = item.allergens || [];
+                                        const body = (
+                                            <>
+                                                <div className="flex items-start justify-between gap-4">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <h3 className="font-sans text-base font-semibold text-sea-900">
+                                                            {item.name}
+                                                        </h3>
+                                                        {item.recommended && (
+                                                            <span className="rounded-full bg-terracotta-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-terracotta-700">
+                                                                {dict.menu?.recommended || 'Recomendado'}
                                                             </span>
-                                                        </span>
-                                                        );
-                                                    })}
+                                                        )}
+                                                        {item.image && (
+                                                            <Icon
+                                                                name="photo_camera"
+                                                                className="h-4 w-4 text-sea-400 transition-colors group-hover:text-terracotta-600"
+                                                            />
+                                                        )}
+                                                    </div>
+                                                    <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-sea-900">
+                                                        {item.price}
+                                                    </span>
                                                 </div>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
+                                                {item.description && (
+                                                    <p className="mt-1.5 text-sm leading-relaxed text-sea-700/80">
+                                                        {item.description}
+                                                    </p>
+                                                )}
+                                                {allergens.length > 0 && (
+                                                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                                                        <span className="mr-1 text-xs text-sea-500">
+                                                            {dict.menu?.allergens?.label || 'Alérgenos:'}
+                                                        </span>
+                                                        {allergens.map((allergen, allergenIndex) => {
+                                                            const label = getAllergenLabel(allergen);
+                                                            return (
+                                                                <span
+                                                                    key={allergenIndex}
+                                                                    title={label}
+                                                                    className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-sea-900/10 bg-cream-50 text-sea-600"
+                                                                >
+                                                                    <Icon
+                                                                        name={ALLERGEN_ICONS[allergen] || 'warning'}
+                                                                        className="h-3.5 w-3.5"
+                                                                        aria-hidden={false}
+                                                                        aria-label={label}
+                                                                    />
+                                                                </span>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+                                            </>
+                                        );
+
+                                        return (
+                                            <li key={index} className="py-4 first:pt-0 last:pb-0">
+                                                {item.image ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openModal(item)}
+                                                        className="group -m-1 block w-full rounded-md p-1 text-left transition-colors hover:bg-cream-50"
+                                                        aria-label={`${item.name} — ${VIEW_PHOTO_LABELS[locale] || VIEW_PHOTO_LABELS.es}`}
+                                                    >
+                                                        {body}
+                                                    </button>
+                                                ) : (
+                                                    <div>{body}</div>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             </article>
                         ))}
-                    </section>
-                </div>
+                    </div>
+                </Container>
+            </Section>
 
-                {/* Allergens Legend - Horizontal scroll on mobile */}
-                <section className="bg-orange-50 py-6 mt-8">
-                    <div className="container mx-auto px-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4 text-center">
-                            {dict.menu?.allergens?.legend || 'Leyenda de Alérgenos'}
-                        </h3>
-                        <div className="overflow-x-auto">
-                            <div className="flex gap-3 pb-2 min-w-max lg:justify-center">
-                                {Object.keys(allergenIcons).map((allergen) => {
-                                    const colors = allergenColors[allergen] || { bg: 'bg-gray-100', text: 'text-gray-800' };
-                                    return (
-                                        <div
-                                            key={allergen}
-                                            className={`inline-flex items-center text-[10px] ${colors.bg} ${colors.text} px-2 py-1 rounded-full whitespace-nowrap flex-shrink-0`}
-                                        >
-                                        <span className="material-icons-outlined mr-1 text-[12px]">
-                                            {allergenIcons[allergen] || 'warning'}
-                                        </span>
-                                        {getAllergenLabel(allergen)}
-                                    </div>
-                                    );
-                                })}
+            {/* Leyenda de alérgenos */}
+            <Section tone="sand" compact>
+                <Container>
+                    <h2 className="text-center font-display text-2xl text-sea-900 sm:text-3xl">
+                        {dict.menu?.allergens?.legend || 'Leyenda de Alérgenos'}
+                    </h2>
+                    <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                        {Object.keys(ALLERGEN_ICONS).map((allergen) => (
+                            <div
+                                key={allergen}
+                                className="flex items-center gap-2 rounded-md border border-sea-900/10 bg-white px-3 py-2 text-xs text-sea-700"
+                            >
+                                <Icon
+                                    name={ALLERGEN_ICONS[allergen] || 'warning'}
+                                    className="h-4 w-4 text-terracotta-600"
+                                />
+                                <span>{getAllergenLabel(allergen)}</span>
                             </div>
-                        </div>
+                        ))}
                     </div>
-                </section>
+                </Container>
+            </Section>
 
-                {/* Menu Image Section */}
-                <section className="menu-image relative h-96 md:h-[500px]">
-                    <Image
-                        src={menuContent?.backgroundImage || "/images/menu/mesa_carta.jpg"}
-                        alt="Carta del restaurante Banys La Gavina"
-                        fill
-                        className="object-cover"
-                        priority
-                        quality={90}
-                    />
-                </section>
-
-                {/* Menu Description Section */}
-                <section className="menu-description py-16 bg-white">
-                    <div className="container mx-auto px-4">
-                        <div className="text-center max-w-4xl mx-auto">
-                            <p className="text-lg text-gray-700 max-w-3xl mx-auto leading-relaxed">
-                                {menuContent?.description || dict.menu?.description || "El chef ha creado este menú inspirándose en los productos del mar y en nuestra cocina mediterránea, sin descuidar las buenas carnes y los platos de temporada. Siempre trabajando con productos de primera calidad y cuidando mucho la presentación."}
-                            </p>
-                        </div>
+            <Modal
+                open={modal.isOpen}
+                onClose={closeModal}
+                title={modal.title}
+                closeLabel={CLOSE_LABELS[locale] || CLOSE_LABELS.es}
+                className="max-w-3xl"
+            >
+                {modal.imageSrc && (
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-cream-200">
+                        <Image
+                            src={modal.imageSrc}
+                            alt={modal.imageAlt}
+                            fill
+                            sizes="(min-width: 768px) 700px, 100vw"
+                            quality={82}
+                            className="object-cover"
+                        />
                     </div>
-                </section>
-            </main>
-
-            {/* Modal */}
-            {modal.isOpen && (
-                <div
-                    className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4"
-                    onClick={closeModal}
-                >
-                    <div
-                        className="relative bg-white rounded-lg max-w-4xl max-h-[90vh] w-[90vw] overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {/* Close button */}
-                        <button
-                            onClick={closeModal}
-                            className="absolute top-4 right-4 z-10 bg-black bg-opacity-50 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-opacity-75 transition-colors"
-                        >
-                            ✕
-                        </button>
-
-                        {/* Image */}
-                        <div className="relative w-full h-[60vh]">
-                            <Image
-                                src={modal.imageSrc}
-                                alt={modal.imageAlt}
-                                fill
-                                className="object-contain"
-                                quality={90}
-                            />
-                        </div>
-
-                        {/* Title */}
-                        <div className="p-4">
-                            <h3 className="text-xl font-semibold text-gray-900 mb-2">{modal.title}</h3>
-                            <p className="text-gray-600 text-sm">
-                                {modal.description}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            )}
+                )}
+            </Modal>
         </>
     );
 }

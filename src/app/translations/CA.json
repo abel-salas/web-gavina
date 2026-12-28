@@ -65,7 +65,10 @@
             }
         },
         "view_full_menu": "Veure Menú Complet",
-        "recommended": "Recomanat"
+        "recommended": "Recomanat",
+        "updating": "La carta s'està actualitzant. Torna aviat, si us plau.",
+        "unnamed": "Sense nom",
+        "askPrice": "Consultar"
     },
     "contact": {
         "title": "Contacte",
@@ -81,7 +84,6 @@
         "location": "Platja Gran de Calella, davant de l'Estació de Renfe",
         "parking": "Detalls d'accés per telèfon",
         "info_section": "Informació de Contacte",
-        "form_section": "Envia'ns un Missatge",
         "fields": {
             "address": "Adreça",
             "phone": "Telèfon",
@@ -89,17 +91,15 @@
             "schedule": "Horari",
             "parking": "Accés",
             "parking_description": "Consulta les opcions d'accés per telèfon",
-            "follow_us": "Segueix-nos a les xarxes socials",
-            "name": "Nom",
-            "email": "Email",
-            "message": "Missatge",
-            "send_button": "Enviar Missatge"
+            "follow_us": "Segueix-nos a les xarxes socials"
         },
         "whatsapp": {
             "title": "Reserves per WhatsApp",
             "description": "També pots reservar taula directament per WhatsApp",
             "button": "Reservar per WhatsApp"
-        }
+        },
+        "directTitle": "Reserves per telèfon i WhatsApp",
+        "directSubtitle": "Atenem reserves i consultes per trucada o WhatsApp."
     },
     "about": {
         "features": [
@@ -202,7 +202,8 @@
             "subtitle": "Més de 65 anys de tradició gastronòmica t'esperen en primera línia de mar",
             "menu_button": "Veure la Nostra Carta",
             "contact_button": "Reservar Taula"
-        }
+        },
+        "timelineTitle": "Cronologia"
     },
     "sections": {
         "about": {
@@ -387,7 +388,8 @@
             "more_info": "Més Informació",
             "whatsapp_reserve": "Reservar per WhatsApp",
             "contact": "Contactar"
-        }
+        },
+        "unavailable": "Contingut no disponible en aquest moment."
     },
     "footer": {
         "description": "Restaurant Banys La Gavina, tradició familiar des de 1958 en primera línia de mar a Calella.",
@@ -397,6 +399,8 @@
         },
         "language_selector": "Idioma",
         "privacy_policy": "Política de Privacitat",
-        "copyright": "© 2025 Restaurant Banys La Gavina. Tots els drets reservats."
+        "copyright": "© 2025 Restaurant Banys La Gavina. Tots els drets reservats.",
+        "restaurant": "Restaurant",
+        "services": "Serveis"
     }
 }

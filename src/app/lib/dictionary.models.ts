@@ -1,4 +1,13 @@
 export interface Dictionary {
+    common?: {
+        cta?: {
+            reserve_now: string;
+            more_info: string;
+            whatsapp_reserve: string;
+            contact: string;
+        };
+        unavailable?: string;
+    };
     seo: {
         siteName: string;
         siteDescription: string;
@@ -29,6 +38,10 @@ export interface Dictionary {
         reservas: string;
         contacto: string;
         gallery: string;
+        especialidades?: string;
+        terraza?: string;
+        paellas?: string;
+        arroces?: string;
     };
     home?: {
         title: string;
@@ -45,6 +58,9 @@ export interface Dictionary {
         description: string;
         metaTitle: string;
         metaDescription: string;
+        updating?: string;
+        unnamed?: string;
+        askPrice?: string;
         categoryNames?: {
             starters?: string;
             salads?: string;
@@ -96,7 +112,6 @@ export interface Dictionary {
         location: string;
         parking: string;
         info_section?: string;
-        form_section?: string;
         fields?: {
             address: string;
             phone: string;
@@ -105,16 +120,14 @@ export interface Dictionary {
             parking: string;
             parking_description: string;
             follow_us: string;
-            name: string;
-            email: string;
-            message: string;
-            send_button: string;
         };
         whatsapp?: {
             title: string;
             description: string;
             button: string;
         };
+        directTitle?: string;
+        directSubtitle?: string;
     };
     about?: {
         features: Array<{
@@ -165,6 +178,7 @@ export interface Dictionary {
     history?: {
         title: string;
         subtitle: string;
+        timelineTitle?: string;
         sections: {
             origin: {
                 title: string;
@@ -212,6 +226,8 @@ export interface Dictionary {
     footer?: {
         description: string;
         quick_links?: string;
+        restaurant?: string;
+        services?: string;
         contact: {
             title: string;
             address?: string;

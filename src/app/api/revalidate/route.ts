@@ -1,143 +1,61 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { LOCALE_CODES } from '@/app/lib/languages';
+import { SITE_ROUTES } from '@/config/routes';
 
-// Configurar el secreto para la URL manual
-const REVALIDATE_SECRET = process.env.SANITY_WEBHOOK_SECRET || 'your-secret';
-
-// Función para revalidar todas las páginas principales
-async function revalidateAllPages() {
-  const paths = [
-    // Páginas de inicio
-    '/',
-    '/es',
-    '/en',
-    '/ca',
-    '/nl',
-    '/de',
-    // Páginas de carta (antes menu)
-    '/es/carta',
-    '/en/carta',
-    '/ca/carta',
-    '/nl/carta',
-    '/de/carta',
-    // Páginas de arroces (nueva)
-    '/es/arroces',
-    '/en/arroces',
-    '/ca/arroces',
-    '/nl/arroces',
-    '/de/arroces',
-    // Páginas de especialidades
-    '/es/especialidades',
-    '/en/especialidades',
-    '/ca/especialidades',
-    '/nl/especialidades',
-    '/de/especialidades',
-    // Páginas de terraza-vista-mar (nueva)
-    '/es/terraza-vista-mar',
-    '/en/terraza-vista-mar',
-    '/ca/terraza-vista-mar',
-    '/nl/terraza-vista-mar',
-    '/de/terraza-vista-mar',
-    // Páginas de celebraciones
-    '/es/celebraciones',
-    '/en/celebraciones',
-    '/ca/celebraciones',
-    '/nl/celebraciones',
-    '/de/celebraciones',
-    // Páginas de reservas (nueva)
-    '/es/reservas',
-    '/en/reservas',
-    '/ca/reservas',
-    '/nl/reservas',
-    '/de/reservas',
-    // Páginas de contacto
-    '/es/contacto',
-    '/en/contacto',
-    '/ca/contacto',
-    '/nl/contacto',
-    '/de/contacto',
-    // Páginas de historia
-    '/es/historia',
-    '/en/historia',
-    '/ca/historia',
-    '/nl/historia',
-    '/de/historia',
-    // Páginas legales
-    '/es/legal',
-    '/en/legal',
-    '/ca/legal',
-    '/nl/legal',
-    '/de/legal',
-    // Páginas de privacidad
-    '/es/privacy',
-    '/en/privacy',
-    '/ca/privacy',
-    '/nl/privacy',
-    '/de/privacy'
-  ];
-
+function revalidateAll() {
+  const paths = ['/'];
+  for (const locale of LOCALE_CODES) {
+    paths.push(`/${locale}`);
+    for (const route of SITE_ROUTES) {
+      if (route.path) paths.push(`/${locale}${route.path}`);
+    }
+  }
   for (const path of paths) {
     revalidatePath(path);
   }
+  return paths;
 }
 
-// Endpoint GET para revalidación manual (URL secreta)
-export async function GET(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const secret = searchParams.get('secret');
-    const pages = searchParams.get('pages'); // Parámetro para páginas específicas
+function revalidatePages(pages: string[]) {
+  const validKeys = new Set(SITE_ROUTES.map((r) => r.key));
+  const requested = pages
+    .map((p) => p.trim())
+    .filter((p) => validKeys.has(p as (typeof SITE_ROUTES)[number]['key']));
 
-    // Verificar secreto en la URL
-    if (secret !== REVALIDATE_SECRET) {
-      return NextResponse.json({ message: 'No autorizado' }, { status: 401 });
+  const routes = SITE_ROUTES.filter((r) => requested.includes(r.key));
+  const paths: string[] = [];
+
+  for (const route of routes) {
+    for (const locale of LOCALE_CODES) {
+      const path = route.path ? `/${locale}${route.path}` : `/${locale}`;
+      paths.push(path);
+      revalidatePath(path);
     }
-
-    console.log('🔄 Revalidación manual solicitada');
-
-    let pathsToRevalidate: string[] = [];
-
-    // Si no se especifican páginas, revalidar todas
-    if (!pages) {
-      console.log('📄 Revalidando todas las páginas...');
-      await revalidateAllPages();
-      pathsToRevalidate = ['todas las páginas'];
-    } else {
-      // Revalidar páginas específicas (siempre en todos los idiomas)
-      const requestedPages = pages.split(',').map(p => p.trim());
-      const allLangs = ['es', 'en', 'ca', 'nl', 'de'];
-
-      console.log('📄 Revalidando páginas específicas:', requestedPages);
-
-      for (const page of requestedPages) {
-        if (page === 'home') {
-          // Páginas de inicio
-          pathsToRevalidate.push('/');
-          for (const lang of allLangs) {
-            pathsToRevalidate.push(`/${lang}`);
-          }
-        } else {
-          // Otras páginas
-          for (const lang of allLangs) {
-            pathsToRevalidate.push(`/${lang}/${page}`);
-          }
-        }
-      }
-
-      // Ejecutar revalidación
-      for (const path of pathsToRevalidate) {
-        revalidatePath(path);
-      }
-    }
-
-    return NextResponse.json({
-      message: '✅ Páginas revalidadas correctamente',
-      timestamp: new Date().toISOString(),
-      paths: pathsToRevalidate,
-      count: pathsToRevalidate.length
-    });
-  } catch (error) {
-    console.error('❌ Error en revalidación manual:', error);
-    return NextResponse.json({ message: 'Error interno del servidor' }, { status: 500 });
   }
+  return paths;
+}
+
+export async function GET(request: Request) {
+  const configuredSecret = process.env.SANITY_WEBHOOK_SECRET;
+  if (!configuredSecret) {
+    return NextResponse.json({ message: 'Revalidación no configurada' }, { status: 500 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const secret = request.headers.get('x-revalidate-secret') || searchParams.get('secret');
+  if (secret !== configuredSecret) {
+    return NextResponse.json({ message: 'No autorizado' }, { status: 401 });
+  }
+
+  const pagesParam = searchParams.get('pages');
+  const pages = pagesParam ? pagesParam.split(',') : [];
+  const paths = pages.length > 0 ? revalidatePages(pages) : revalidateAll();
+
+  return NextResponse.json({
+    message: 'Páginas revalidadas correctamente',
+    timestamp: new Date().toISOString(),
+    paths,
+    count: paths.length,
+  });
 }

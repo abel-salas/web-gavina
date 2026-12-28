@@ -67,7 +67,10 @@
             }
         },
         "view_full_menu": "Ver Menú Completo",
-        "recommended": "Recomendado"
+        "recommended": "Recomendado",
+        "updating": "El menú se está actualizando. Por favor, vuelve pronto.",
+        "unnamed": "Sin nombre",
+        "askPrice": "Consultar"
     },
     "contact": {
         "title": "Reservas y Contacto",
@@ -82,13 +85,12 @@
             "title": "¿Por qué reservar con nosotros?",
             "items": [
                 "🌊 Terraza frente al mar con vistas panorámicas",
-                "🍽️ Cocina mediterránea auténtica desde 1958", 
+                "🍽️ Cocina mediterránea auténtica desde 1958",
                 "👨‍👩‍👧‍👦 Ambiente familiar y acogedor",
                 "📍 Frente a la Estación Renfe de Calella"
             ]
         },
         "info_section": "Información de Contacto",
-        "form_section": "Envíanos un Mensaje",
         "fields": {
             "address": "Dirección",
             "phone": "Teléfono",
@@ -96,17 +98,15 @@
             "schedule": "Horario",
             "parking": "Acceso",
             "parking_description": "Consulta las opciones de acceso por telefono",
-            "follow_us": "🌐 Síguenos en redes sociales",
-            "name": "Nombre",
-            "email": "Email",
-            "message": "Mensaje",
-            "send_button": "Enviar Mensaje"
+            "follow_us": "🌐 Síguenos en redes sociales"
         },
         "whatsapp": {
             "title": "Reservas por WhatsApp",
             "description": "También puedes reservar mesa directamente por WhatsApp",
             "button": "Reservar por WhatsApp"
-        }
+        },
+        "directTitle": "Reservas por teléfono y WhatsApp",
+        "directSubtitle": "Atendemos reservas y consultas por llamada o WhatsApp."
     },
     "about": {
         "features": [
@@ -121,7 +121,7 @@
                 "description": "Más de 65 años perfeccionando paellas valencianas, fideuá de mariscos y especialidades mediterráneas con técnicas ancestrales"
             },
             {
-                "icon": "home", 
+                "icon": "home",
                 "title": "Restaurante Familiar desde 1958",
                 "description": "Tres generaciones manteniendo la tradición culinaria catalana con recetas auténticas transmitidas en familia"
             },
@@ -288,7 +288,8 @@
             "subtitle": "Más de 65 años de tradición gastronómica te esperan en primera línea de mar",
             "menu_button": "Ver Nuestra Carta",
             "contact_button": "Reservar Mesa"
-        }
+        },
+        "timelineTitle": "Cronología"
     },
     "common": {
         "cta": {
@@ -296,7 +297,8 @@
             "more_info": "Más Información",
             "whatsapp_reserve": "Reservar por WhatsApp",
             "contact": "Contactar"
-        }
+        },
+        "unavailable": "Contenido no disponible en este momento."
     },
     "privacy": {
         "title": "Política de Privacidad",
@@ -444,6 +446,8 @@
         },
         "language_selector": "Idioma",
         "privacy_policy": "Política de Privacidad",
-        "copyright": "© 2025 Restaurante Banys La Gavina. Todos los derechos reservados."
+        "copyright": "© 2025 Restaurante Banys La Gavina. Todos los derechos reservados.",
+        "restaurant": "Restaurante",
+        "services": "Servicios"
     }
 }

@@ -1,6 +1,8 @@
-import React from 'react';
 import { getDictionary } from '../../lib/getDictionary';
 import { CONTACT_INFO } from '../../lib/contact-info';
+import { generatePageMetadata, getValidLocale } from '@/seo';
+import { Section } from '@/app/components/ui/Section';
+import { Container } from '@/app/components/ui/Container';
 import type { Metadata } from 'next';
 
 type Props = {
@@ -9,148 +11,158 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const dict = await getDictionary(locale);
-  
-  return {
-    title: dict.privacy?.metaTitle || 'Política de Privacidad',
-    description: dict.privacy?.metaDescription || 'Política de privacidad del restaurante',
-  };
+  const validLocale = getValidLocale(locale);
+  const dict = await getDictionary(validLocale);
+
+  return generatePageMetadata({
+    locale: validLocale,
+    page: 'home',
+    path: '/privacy',
+    customTitle: dict.privacy?.metaTitle || dict.privacy?.title,
+    customDescription: dict.privacy?.metaDescription,
+  });
 }
 
 export default async function PrivacyPolicyPage({ params }: Props) {
   const { locale } = await params;
   const dict = await getDictionary(locale);
   const privacy = dict.privacy;
-  
-  // Fallback content if translations are not available
+
   if (!privacy) {
     return (
-      <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">
-            Política de Privacidad
-          </h1>
-          <p className="text-center text-gray-600">
-            Esta página está en desarrollo. Por favor, contacte con nosotros para más información.
-          </p>
-        </div>
+      <div>
+        <Section tone="cream">
+          <Container className="max-w-3xl">
+            <p className="text-sea-700">{dict.common?.unavailable || 'Contenido no disponible en este momento.'}</p>
+          </Container>
+        </Section>
       </div>
     );
   }
-  
+
+  const heading = 'font-display text-2xl text-sea-900';
+  const body = 'mt-3 text-sm leading-relaxed text-sea-700 sm:text-base';
+  const list = 'mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-sea-700 sm:text-base';
+
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">
-          {privacy.title}
-        </h1>
-        
-        <div className="prose prose-lg max-w-none text-gray-700 space-y-6">
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">1. {privacy.sections.general.title}</h2>
-            <p>{privacy.sections.general.content}</p>
-          </section>
+    <div>
+      <Section tone="cream">
+        <Container className="max-w-3xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta-600">
+            Restaurant Banys La Gavina
+          </p>
+          <h1 className="mt-3 font-display text-4xl leading-tight text-sea-900 sm:text-5xl">
+            {privacy.title}
+          </h1>
 
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">2. {privacy.sections.responsible.title}</h2>
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <p><strong>{privacy.sections.responsible.denomination}</strong> Banys La Gavina</p>
-              <p><strong>{privacy.sections.responsible.address}</strong> {CONTACT_INFO.address}</p>
-              <p><strong>{privacy.sections.responsible.phone}</strong> {CONTACT_INFO.phone}</p>
-              <p><strong>{privacy.sections.responsible.email}</strong> {CONTACT_INFO.email}</p>
+          <div className="mt-10 space-y-9 rounded-card border border-sea-900/10 bg-white p-6 sm:p-10">
+            <section>
+              <h2 className={heading}>1. {privacy.sections.general.title}</h2>
+              <p className={body}>{privacy.sections.general.content}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>2. {privacy.sections.responsible.title}</h2>
+              <div className="mt-4 space-y-1.5 rounded-md bg-cream-50 p-4 text-sm text-sea-700">
+                <p><strong className="font-semibold text-sea-900">{privacy.sections.responsible.denomination}</strong> Banys La Gavina</p>
+                <p><strong className="font-semibold text-sea-900">{privacy.sections.responsible.address}</strong> {CONTACT_INFO.address}</p>
+                <p><strong className="font-semibold text-sea-900">{privacy.sections.responsible.phone}</strong> {CONTACT_INFO.phone}</p>
+                <p><strong className="font-semibold text-sea-900">{privacy.sections.responsible.email}</strong> {CONTACT_INFO.email}</p>
+              </div>
+            </section>
+
+            <section>
+              <h2 className={heading}>3. {privacy.sections.data_collected.title}</h2>
+              <p className={body}>{privacy.sections.data_collected.intro}</p>
+              <ul className={list}>
+                {privacy.sections.data_collected.items.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 className={heading}>4. {privacy.sections.purpose.title}</h2>
+              <p className={body}>{privacy.sections.purpose.intro}</p>
+              <ul className={list}>
+                {privacy.sections.purpose.items.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 className={heading}>5. {privacy.sections.legal_basis.title}</h2>
+              <p className={body}>{privacy.sections.legal_basis.intro}</p>
+              <ul className={list}>
+                <li><strong>{privacy.sections.legal_basis.contractual}</strong></li>
+                <li><strong>{privacy.sections.legal_basis.consent}</strong></li>
+                <li><strong>{privacy.sections.legal_basis.legitimate}</strong></li>
+                <li><strong>{privacy.sections.legal_basis.legal}</strong></li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 className={heading}>6. {privacy.sections.retention.title}</h2>
+              <p className={body}>{privacy.sections.retention.content}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>7. {privacy.sections.recipients.title}</h2>
+              <p className={body}>{privacy.sections.recipients.intro}</p>
+              <ul className={list}>
+                {privacy.sections.recipients.items.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 className={heading}>8. {privacy.sections.rights.title}</h2>
+              <p className={body}>{privacy.sections.rights.intro}</p>
+              <ul className={list}>
+                <li><strong>{privacy.sections.rights.access}</strong></li>
+                <li><strong>{privacy.sections.rights.rectification}</strong></li>
+                <li><strong>{privacy.sections.rights.erasure}</strong></li>
+                <li><strong>{privacy.sections.rights.restriction}</strong></li>
+                <li><strong>{privacy.sections.rights.portability}</strong></li>
+                <li><strong>{privacy.sections.rights.objection}</strong></li>
+              </ul>
+              <p className={body}>{privacy.sections.rights.exercise}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>9. {privacy.sections.authority.title}</h2>
+              <p className={body}>{privacy.sections.authority.content}</p>
+            </section>
+
+            <section className="rounded-md border-l-2 border-terracotta-500 bg-cream-50 p-5">
+              <h2 className={heading}>10. {privacy.sections.cookies.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-sea-700">
+                <strong className="font-semibold text-sea-900">{privacy.sections.cookies.important}</strong>{' '}
+                {privacy.sections.cookies.no_cookies}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-sea-700">{privacy.sections.cookies.basic_data}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>11. {privacy.sections.security.title}</h2>
+              <p className={body}>{privacy.sections.security.content}</p>
+            </section>
+
+            <section>
+              <h2 className={heading}>12. {privacy.sections.modifications.title}</h2>
+              <p className={body}>{privacy.sections.modifications.content}</p>
+            </section>
+
+            <div className="border-t border-sea-900/10 pt-6 text-center">
+              <p className="text-xs text-sea-500">
+                <strong className="font-semibold">{privacy.last_updated}</strong> {privacy.date}
+              </p>
             </div>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">3. {privacy.sections.data_collected.title}</h2>
-            <p>{privacy.sections.data_collected.intro}</p>
-            <ul className="list-disc list-inside ml-4 space-y-2">
-              {privacy.sections.data_collected.items.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">4. {privacy.sections.purpose.title}</h2>
-            <p>{privacy.sections.purpose.intro}</p>
-            <ul className="list-disc list-inside ml-4 space-y-2">
-              {privacy.sections.purpose.items.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">5. {privacy.sections.legal_basis.title}</h2>
-            <p>{privacy.sections.legal_basis.intro}</p>
-            <ul className="list-disc list-inside ml-4 space-y-2">
-              <li><strong>{privacy.sections.legal_basis.contractual}</strong></li>
-              <li><strong>{privacy.sections.legal_basis.consent}</strong></li>
-              <li><strong>{privacy.sections.legal_basis.legitimate}</strong></li>
-              <li><strong>{privacy.sections.legal_basis.legal}</strong></li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">6. {privacy.sections.retention.title}</h2>
-            <p>{privacy.sections.retention.content}</p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">7. {privacy.sections.recipients.title}</h2>
-            <p>{privacy.sections.recipients.intro}</p>
-            <ul className="list-disc list-inside ml-4 space-y-2">
-              {privacy.sections.recipients.items.map((item, index) => (
-                <li key={index}>{item}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">8. {privacy.sections.rights.title}</h2>
-            <p>{privacy.sections.rights.intro}</p>
-            <ul className="list-disc list-inside ml-4 space-y-2">
-              <li><strong>{privacy.sections.rights.access}</strong></li>
-              <li><strong>{privacy.sections.rights.rectification}</strong></li>
-              <li><strong>{privacy.sections.rights.erasure}</strong></li>
-              <li><strong>{privacy.sections.rights.restriction}</strong></li>
-              <li><strong>{privacy.sections.rights.portability}</strong></li>
-              <li><strong>{privacy.sections.rights.objection}</strong></li>
-            </ul>
-            <p className="mt-4">{privacy.sections.rights.exercise}</p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">9. {privacy.sections.authority.title}</h2>
-            <p>{privacy.sections.authority.content}</p>
-          </section>
-
-          <section className="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
-            <h2 className="text-xl font-semibold text-blue-900 mb-4">10. {privacy.sections.cookies.title}</h2>
-            <p className="text-blue-800">
-              <strong>{privacy.sections.cookies.important}</strong> {privacy.sections.cookies.no_cookies}
-            </p>
-            <p className="text-blue-800 mt-3">{privacy.sections.cookies.basic_data}</p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">11. {privacy.sections.security.title}</h2>
-            <p>{privacy.sections.security.content}</p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">12. {privacy.sections.modifications.title}</h2>
-            <p>{privacy.sections.modifications.content}</p>
-          </section>
-
-          <div className="text-center mt-8 pt-6 border-t border-gray-200">
-            <p className="text-sm text-gray-600">
-              <strong>{privacy.last_updated}</strong> {privacy.date}
-            </p>
           </div>
-        </div>
-      </div>
+        </Container>
+      </Section>
     </div>
   );
 }

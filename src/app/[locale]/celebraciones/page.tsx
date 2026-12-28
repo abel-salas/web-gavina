@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { generatePageMetadata, getValidLocale } from '@/seo';
-import { client } from '../../../../sanity/client';
+import { sanityFetch } from '../../../../sanity/client';
 import { celebrationsContentQuery } from '../../../../sanity/queries';
 import { generateEventSchema } from '@/seo/generators/advanced-schema';
-import CelebrationsContent from './CelebrationsContent';
+import { getDictionary } from '@/app/lib/getDictionary';
+import CelebrationsContent, { type CelebrationsContent as CelebrationsContentData } from './CelebrationsContent';
 
 
 
@@ -30,21 +31,20 @@ export default async function CelebrationsPage({
   const { locale } = await params;
   const validLocale = getValidLocale(locale);
 
-  // Obtener contenido de celebraciones desde Sanity
-  let celebrationsContent = null;
+  const dict = getDictionary(validLocale);
 
-  try {
-    celebrationsContent = await client.fetch(celebrationsContentQuery, { locale: validLocale });
-  } catch (error) {
-    console.warn('⚠️ No se pudo obtener contenido de celebraciones desde Sanity:', error);
-  }
+  // Obtener contenido de celebraciones desde Sanity
+  const celebrationsContent = await sanityFetch<CelebrationsContentData>(
+    celebrationsContentQuery,
+    { params: { locale: validLocale }, tags: ['celebrations'] }
+  );
 
   if (!celebrationsContent) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center px-5">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Celebraciones</h1>
-          <p className="text-gray-600">Contenido no disponible en este momento.</p>
+          <h1 className="mb-4 font-display text-4xl text-sea-900">{dict.nav.celebrations}</h1>
+          <p className="text-sea-700">{dict.common?.unavailable || 'Contenido no disponible en este momento.'}</p>
         </div>
       </div>
     );

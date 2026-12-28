@@ -1,8 +1,12 @@
 import { getLocalizedData } from "@/app/lib/localization";
 import MobileNavbar from "./mobile-navbar";
+import { NavLinks } from "./nav-links";
 import Link from "next/link";
 import type { Route } from 'next';
 import { LogoText } from "@/app/components/LogoText";
+import { Container } from "@/app/components/ui/Container";
+import { ButtonLink } from "@/app/components/ui/Button";
+import LanguageSwitcher from "@/app/components/LanguageSwitcher";
 
 export default async function Navbar({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -17,43 +21,45 @@ export default async function Navbar({ params }: { params: Promise<{ locale: str
     { href: href('/historia'), label: dict.nav.history },
   ];
 
+  const reservasItem = navItems.find((item) => item.href === href('/reservas'));
+  const desktopLinks = navItems.filter((item) => item.href !== href('/reservas'));
+
   return (
     <>
       {/* Desktop Navigation */}
-      <nav className="hidden md:block fixed top-0 left-0 right-0 z-50 bg-gray-900/95 backdrop-blur-sm text-white transition-all duration-300">
-        <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo/Brand */}
-            <div className="flex-shrink-0">
-              <Link href={href('/') as Route} className="text-xl font-bold text-white hover:text-blue-300 transition-colors">
-                <LogoText className="w-logo-header-desk" />
-              </Link>
-            </div>
+      <header className="fixed inset-x-0 top-0 z-50 hidden h-20 border-b border-sea-900/10 bg-cream-50/90 text-sea-900 backdrop-blur-md md:block">
+        <Container className="flex h-full items-center justify-between gap-6">
+          <Link
+            href={href('/') as Route}
+            className="inline-flex min-h-11 shrink-0 items-center text-sea-900 transition-colors hover:text-terracotta-600"
+            aria-label="Restaurant Banys La Gavina"
+          >
+            <LogoText className="w-logo-header-desk" />
+          </Link>
 
-            {/* Desktop Menu - Centrado */}
-            <ul className="flex space-x-8">
-              {navItems.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    href={item.href as Route}
-                    className="text-white hover:text-blue-300 transition-colors duration-200 font-medium"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <NavLinks
+            items={desktopLinks}
+            className="flex items-center gap-6 lg:gap-8"
+            linkClassName="text-sm font-medium tracking-wide text-sea-700 transition-colors hover:text-terracotta-600"
+            activeClassName="text-terracotta-600"
+          />
 
-            {/* Espacio para mantener el logo centrado */}
-            <div className="flex-shrink-0 w-24"></div>
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher currentLocale={locale} variant="header" />
+            {reservasItem && (
+              <ButtonLink href={reservasItem.href} size="sm">
+                {reservasItem.label}
+              </ButtonLink>
+            )}
           </div>
-        </div>
-      </nav>
+        </Container>
+      </header>
 
       {/* Mobile Navigation */}
       <MobileNavbar
         navItems={navItems}
         homeHref={href('/') as Route}
+        currentLocale={locale}
       />
     </>
   );

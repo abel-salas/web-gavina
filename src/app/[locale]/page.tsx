@@ -3,11 +3,10 @@ import { getLocalizedData } from "../lib/localization";
 import { generatePageMetadata, getValidLocale } from '@/seo';
 import { AboutSection } from '../components/sections/AboutSection';
 import { MenuHighlightSection } from '../components/sections/MenuHighlightSection';
-import { client } from '../../../sanity/client';
-import { homeContentQuery, imageSliderQuery } from '../lib/sanity/contentQueries';
+import { sanityFetch } from '../../../sanity/client';
+import { homeContentQuery } from '../../../sanity/queries';
 import { processHomeContentResponse, getLocalizedText } from '../lib/sanity/contentTypes';
-import type { HomeContent, ImageSlider } from '../lib/sanity/contentTypes';
-import ImageSliderSection from '../components/sections/ImageSliderSection';
+import type { HomeContent } from '../lib/sanity/contentTypes';
 import { ContactSection } from '../components/sections/ContactSection';
 import { HomeMainSection } from '../components/sections/HomeMainSection';
 import { LocationSection } from '../components/sections/LocationSection';
@@ -31,18 +30,8 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
     const { locale } = await params;
     const { dict, href } = getLocalizedData(locale);
 
-    // Obtener el contenido de HOME y sliders desde Sanity con manejo de errores
-    let homeContentData: HomeContent[] = [];
-    let imageSliders: ImageSlider[] = [];
-
-    try {
-        [homeContentData, imageSliders] = await Promise.all([
-            client.fetch(homeContentQuery),
-            client.fetch(imageSliderQuery)
-        ]);
-    } catch (error) {
-        console.warn('⚠️ No se pudo obtener contenido desde Sanity:', error);
-    }
+    // Obtener el contenido de HOME desde Sanity con manejo de errores
+    const homeContentData = (await sanityFetch<HomeContent[]>(homeContentQuery, { tags: ['home'] })) ?? [];
 
     // Procesar los datos obtenidos
     const homeContent = processHomeContentResponse(homeContentData);
@@ -98,6 +87,8 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
                 description={heroData ? getLocalizedText(heroData.heroDescription, locale, pageData.description) : pageData.description}
                 ctaText={pageData.cta || "Ver Carta"}
                 ctaHref={href('/carta')}
+                ctaSecondaryText={pageData.cta_secondary}
+                ctaSecondaryHref={href('/reservas')}
                 backgroundImage={heroBackgroundImage}
                 backgroundAlt={heroBackgroundAlt}
             />
@@ -116,6 +107,8 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
                     description: getLocalizedText(feature.description, locale, '')
                 }))}
                 defaultFeatures={dict.about?.features}
+                historyHref={href('/historia')}
+                historyLabel={dict.nav.history}
             />
 
             {/* Sección 3: Platos Destacados */}
@@ -135,6 +128,7 @@ export default async function LocaleHomePage({ params }: { params: Promise<{ loc
 
             {/* Sección 4: Ubicación */}
             <LocationSection
+                locale={locale}
                 title={locationData ? getLocalizedText(locationData.locationTitle, locale, dict.sections?.location?.title || '') : dict.sections?.location?.title || ''}
                 subtitle={locationData ? getLocalizedText(locationData.locationSubtitle, locale, dict.sections?.location?.subtitle || '') : dict.sections?.location?.subtitle || ''}
                 description={locationData ? getLocalizedText(locationData.locationDescription, locale, dict.sections?.location?.description || '') : dict.sections?.location?.description || ''}

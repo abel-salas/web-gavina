@@ -1,12 +1,16 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { getContactInfo } from "@/app/lib/contact-utils";
+import { getLocalizedData } from '@/app/lib/localization';
 import HoursSection from "@/app/components/HoursSection";
 import WhatsAppReservation from "@/app/components/WhatsAppReservation";
-import { getLocalizedData } from '@/app/lib/localization';
+import { PageHero } from "@/app/components/ui/PageHero";
+import { Section } from "@/app/components/ui/Section";
+import { SectionHeading } from "@/app/components/ui/SectionHeading";
+import { Container } from "@/app/components/ui/Container";
+import { ButtonLink } from "@/app/components/ui/Button";
+import { Icon } from "@/app/components/ui/Icon";
 
 // Interfaz para datos desde Sanity
-interface ReservasContent {
+export interface ReservasContent {
   _id?: string;
   locale?: string;
   hero: {
@@ -22,10 +26,6 @@ interface ReservasContent {
       description: string;
     };
     whatsapp: {
-      title: string;
-      description: string;
-    };
-    formulario: {
       title: string;
       description: string;
     };
@@ -90,274 +90,221 @@ export default function ReservasContent({ locale, content }: ReservasContentProp
   const contactInfo = getContactInfo();
   const { dict } = getLocalizedData(locale);
 
-  // Si no hay contenido desde Sanity, mostrar fallback
   if (!content) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Reservas</h1>
-          <p className="text-gray-600">Contenido no disponible en este momento.</p>
+          <h1 className="mb-4 font-display text-3xl text-sea-900">{dict.nav.reservas}</h1>
+          <p className="text-sea-600">{dict.common?.unavailable || 'Contenido no disponible en este momento.'}</p>
         </div>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative h-[60vh] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/home/mesa.jpg"
-            alt="Reservar mesa Restaurant Banys La Gavina"
-            fill
-            className="object-cover"
-            quality={90}
-            priority
-          />
-          <div className="absolute inset-0 bg-black bg-opacity-50"></div>
-        </div>
-        
-        <div className="relative z-10 text-center text-white px-4 max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-parisienne mb-6">
-            {content.hero.title}
-          </h1>
-          <p className="text-xl md:text-2xl mb-6">
-            {content.hero.subtitle}
-          </p>
-          <p className="text-lg md:text-xl max-w-2xl mx-auto">
-            {content.hero.description}
-          </p>
-        </div>
-      </section>
+    <div>
+      <PageHero
+        size="compact"
+        title={content.hero.title}
+        subtitle={content.hero.subtitle}
+        description={content.hero.description}
+        imageSrc="/images/home/mesa.jpg"
+        imageAlt="Reservar mesa en Restaurant Banys La Gavina"
+      />
 
-      {/* Formas de Reservar */}
-      <section className="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-6">
-              {content.reservationMethods.title}
-            </h2>
-            <p className="text-xl text-gray-700 max-w-3xl mx-auto">
-              {content.reservationMethods.subtitle}
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-8 mb-12 max-w-4xl mx-auto">
-            {/* Reserva por Teléfono */}
-            <div className="bg-white p-8 rounded-2xl shadow-lg text-center">
-              <div className="bg-blue-600 text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
-                <span className="material-icons-outlined text-3xl">call</span>
+      {/* Formas de reservar */}
+      <Section tone="cream">
+        <Container>
+          <SectionHeading
+            align="center"
+            title={content.reservationMethods.title}
+            intro={content.reservationMethods.subtitle}
+            className="mb-10 md:mb-14"
+          />
+          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+            <article className="rounded-card border border-sea-900/10 bg-white p-6 sm:p-8">
+              <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-600">
+                <Icon name="call" className="h-6 w-6" />
               </div>
-              <h3 className="text-2xl font-bold text-blue-900 mb-4">
+              <h2 className="font-display text-2xl text-sea-900 sm:text-3xl">
                 {content.reservationMethods.telefono.title}
-              </h3>
-              <p className="text-gray-600 mb-6">
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-sea-700/80 sm:text-base">
                 {content.reservationMethods.telefono.description}
               </p>
-              <div className="space-y-3">
-                <a 
-                  href={`tel:${contactInfo.phone}`}
-                  className="block text-2xl font-bold text-blue-600 hover:text-blue-800 transition-colors"
+              <div className="mt-5 space-y-2">
+                <a
+                  href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
+                  className="block font-display text-2xl text-sea-900 transition-colors hover:text-terracotta-600 sm:text-3xl"
                 >
                   {contactInfo.phone}
                 </a>
-                <a 
-                  href={`tel:${contactInfo.mobile}`}
-                  className="block text-xl text-gray-600 hover:text-blue-600 transition-colors"
+                <a
+                  href={`tel:${contactInfo.mobile.replace(/\s/g, '')}`}
+                  className="block text-base text-sea-600 transition-colors hover:text-terracotta-600"
                 >
                   {contactInfo.mobile}
                 </a>
               </div>
-            </div>
+            </article>
 
-            {/* Reserva por WhatsApp */}
-            <div className="bg-white p-8 rounded-2xl shadow-lg text-center">
-              <div className="bg-green-600 text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
-                <span className="material-icons-outlined text-3xl">chat</span>
+            <article className="rounded-card border border-sea-900/10 bg-white p-6 sm:p-8">
+              <div className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-600">
+                <Icon name="chat" className="h-6 w-6" />
               </div>
-              <h3 className="text-2xl font-bold text-green-700 mb-4">
+              <h2 className="font-display text-2xl text-sea-900 sm:text-3xl">
                 {content.reservationMethods.whatsapp.title}
-              </h3>
-              <p className="text-gray-600 mb-6">
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-sea-700/80 sm:text-base">
                 {content.reservationMethods.whatsapp.description}
               </p>
-              <WhatsAppReservation dict={dict} />
-            </div>
+              <div className="mt-5">
+                <WhatsAppReservation dict={dict} locale={locale} />
+              </div>
+            </article>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* Ventajas de Reservar */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-8">
-              {content.advantages.title}
-            </h2>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            {content.advantages.items.map((ventaja: string, index: number) => (
-              <div key={index} className="flex items-start">
-                <div className="mr-4 mt-1 flex-shrink-0">
-                  <span className="material-icons-outlined text-blue-600 text-2xl">check_circle</span>
-                </div>
-                <span className="text-lg text-gray-700">{ventaja}</span>
+      {/* Ventajas de reservar */}
+      <Section tone="white">
+        <Container>
+          <SectionHeading align="center" title={content.advantages.title} className="mb-10" />
+          <div className="mx-auto grid max-w-4xl grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+            {content.advantages.items.map((ventaja, index) => (
+              <div key={index} className="flex items-start gap-3">
+                <Icon name="check_circle" className="mt-0.5 h-5 w-5 text-terracotta-600" />
+                <span className="text-base leading-relaxed text-sea-700">{ventaja}</span>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* Horarios y Eventos Musicales */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-900 mb-6">
-              {content.schedule.title}
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              {content.schedule.description}
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Horarios */}
-            <div className="bg-white p-8 rounded-2xl shadow-lg">
-              <div className="text-center mb-6">
-                <div className="bg-blue-100 text-blue-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                  <span className="material-icons-outlined text-3xl">schedule</span>
+      {/* Horarios y eventos musicales */}
+      <Section tone="sand">
+        <Container>
+          <SectionHeading
+            align="center"
+            title={content.schedule.title}
+            intro={content.schedule.description}
+            className="mb-10 md:mb-14"
+          />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+            <article className="rounded-card border border-sea-900/10 bg-white p-6 sm:p-8">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-sea-50 text-sea-700">
+                  <Icon name="schedule" className="h-5 w-5" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                <h3 className="font-display text-2xl text-sea-900">
                   {content.schedule.horariosSection.title}
                 </h3>
               </div>
-              
-              <div className="space-y-4">
-                <div className="text-center">
-                  <div className="text-lg text-gray-700 mb-4">
-                    <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg mb-2">
-                      <span className="font-semibold">
-                        {content.schedule.horariosSection.verano.label}
-                      </span>
-                      <span>
-                        {content.schedule.horariosSection.verano.horario}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                      <span className="font-semibold">
-                        {content.schedule.horariosSection.invierno.label}
-                      </span>
-                      <span>
-                        {content.schedule.horariosSection.invierno.horario}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="mt-6 p-3 bg-green-50 rounded-lg text-center">
-                <span className="text-green-800 font-medium flex items-center justify-center">
-                  <span className="material-icons-outlined mr-2">check_circle</span>
-                  {content.schedule.horariosSection.reservaNote}
-                </span>
-              </div>
-              
-              {/* Horarios desde Sanity */}
-              <div className="mt-6">
-                <HoursSection 
-                  locale={locale}
-                  showTitle={false}
-                  className="text-center"
-                />
-              </div>
-            </div>
 
-            {/* Eventos Musicales */}
-            <div className="bg-white p-8 rounded-2xl shadow-lg">
-              <div className="text-center mb-6">
-                <div className="bg-purple-100 text-purple-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
-                  <span className="material-icons-outlined text-3xl">music_note</span>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-4 rounded-md bg-cream-50 px-4 py-3 text-sm">
+                  <span className="font-semibold text-sea-900">
+                    {content.schedule.horariosSection.verano.label}
+                  </span>
+                  <span className="text-sea-700">{content.schedule.horariosSection.verano.horario}</span>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                <div className="flex items-center justify-between gap-4 rounded-md bg-cream-50 px-4 py-3 text-sm">
+                  <span className="font-semibold text-sea-900">
+                    {content.schedule.horariosSection.invierno.label}
+                  </span>
+                  <span className="text-sea-700">{content.schedule.horariosSection.invierno.horario}</span>
+                </div>
+              </div>
+
+              <div className="mt-5 border-t border-sea-900/10 pt-5">
+                <HoursSection locale={locale} showTitle={false} className="" />
+              </div>
+
+              <p className="mt-5 flex items-center gap-2 text-sm font-medium text-olive-700">
+                <Icon name="check_circle" className="h-4 w-4" />
+                {content.schedule.horariosSection.reservaNote}
+              </p>
+            </article>
+
+            <article className="rounded-card border border-sea-900/10 bg-white p-6 sm:p-8">
+              <div className="mb-6 flex items-center gap-3">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-sea-50 text-sea-700">
+                  <Icon name="music_note" className="h-5 w-5" />
+                </div>
+                <h3 className="font-display text-2xl text-sea-900">
                   {content.schedule.musicSection.title}
                 </h3>
               </div>
-              
-              <div className="space-y-4 text-center">
-                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
-                  <h4 className="font-bold text-gray-800 mb-2 flex items-center justify-center">
-                    <span className="material-icons-outlined mr-2 text-orange-500">wb_sunny</span>
+
+              <div className="space-y-3">
+                <div className="rounded-md bg-cream-50 p-4">
+                  <h4 className="flex items-center gap-2 font-sans text-sm font-semibold text-sea-900">
+                    <Icon name="wb_sunny" className="h-4 w-4 text-terracotta-600" />
                     {content.schedule.musicSection.verano.title}
                   </h4>
-                  <p className="text-gray-700">{content.schedule.musicSection.verano.description}</p>
-                  <p className="text-sm text-blue-600 mt-1">{content.schedule.musicSection.verano.subtitle}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-sea-700">
+                    {content.schedule.musicSection.verano.description}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-terracotta-600">
+                    {content.schedule.musicSection.verano.subtitle}
+                  </p>
                 </div>
-                
-                <div className="p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
-                  <h4 className="font-bold text-gray-800 mb-2 flex items-center justify-center">
-                    <span className="material-icons-outlined mr-2 text-blue-500">weekend</span>
+
+                <div className="rounded-md bg-cream-50 p-4">
+                  <h4 className="flex items-center gap-2 font-sans text-sm font-semibold text-sea-900">
+                    <Icon name="weekend" className="h-4 w-4 text-terracotta-600" />
                     {content.schedule.musicSection.finesdeSemana.title}
                   </h4>
-                  <p className="text-gray-700">{content.schedule.musicSection.finesdeSemana.description}</p>
-                  <p className="text-sm text-purple-600 mt-1">{content.schedule.musicSection.finesdeSemana.subtitle}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-sea-700">
+                    {content.schedule.musicSection.finesdeSemana.description}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-terracotta-600">
+                    {content.schedule.musicSection.finesdeSemana.subtitle}
+                  </p>
                 </div>
               </div>
-              
-              <div className="mt-6 p-3 bg-yellow-50 rounded-lg text-center">
-                <span className="text-yellow-800 font-medium flex items-center justify-center">
-                  <span className="material-icons-outlined mr-2">music_note</span>
-                  {content.schedule.musicSection.restaurantNote}
+
+              <p className="mt-5 flex items-center gap-2 border-t border-sea-900/10 pt-5 text-sm font-medium text-sea-700">
+                <Icon name="music_note" className="h-4 w-4 text-terracotta-600" />
+                {content.schedule.musicSection.restaurantNote}
+              </p>
+            </article>
+          </div>
+
+          {content.schedule.especial && (
+            <div className="mx-auto mt-8 max-w-3xl rounded-card border-l-2 border-terracotta-500 bg-white p-5 sm:p-6">
+              <div className="flex items-center gap-2">
+                <Icon name="info" className="h-4 w-4 text-terracotta-600" />
+                <span className="font-sans text-sm font-semibold text-sea-900">
+                  {content.schedule.especialTitle}
                 </span>
               </div>
-            </div>
-          </div>
-          
-          {/* Nota especial desde Sanity */}
-          {content.schedule.especial && (
-            <div className="mt-8 max-w-3xl mx-auto">
-              <div className="p-6 bg-blue-50 border border-blue-200 rounded-xl text-center">
-                <div className="flex items-center justify-center mb-3">
-                  <span className="material-icons-outlined text-blue-600 mr-2">info</span>
-                  <span className="font-bold text-blue-900">{content.schedule.especialTitle}</span>
-                </div>
-                <p className="text-blue-800 leading-relaxed">
-                  {content.schedule.especial}
-                </p>
-              </div>
+              <p className="mt-2 text-sm leading-relaxed text-sea-700">{content.schedule.especial}</p>
             </div>
           )}
-        </div>
-      </section>
+        </Container>
+      </Section>
 
-      {/* CTA Final */}
-      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-6">
+      {/* CTA final */}
+      <Section tone="sea">
+        <Container className="max-w-3xl text-center">
+          <h2 className="font-display text-3xl text-cream-50 sm:text-4xl md:text-5xl">
             {content.finalCta.title}
           </h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-cream-100/75 sm:text-lg">
             {content.finalCta.description}
           </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-              href={`tel:${contactInfo.phone}`}
-              className="bg-yellow-500 text-black font-bold py-4 px-8 rounded-full hover:bg-yellow-400 transition-colors text-lg flex items-center justify-center gap-2"
-            >
-              <span className="material-icons-outlined">call</span>
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <ButtonLink href={`tel:${contactInfo.phone.replace(/\s/g, '')}`} size="lg">
+              <Icon name="call" className="h-4 w-4" />
               {content.finalCta.buttons.callButton}: {contactInfo.phone}
-            </a>
-            <Link
-              href={`/${locale}/carta`}
-              className="bg-transparent border-2 border-white text-white font-bold py-4 px-8 rounded-full hover:bg-white hover:text-gray-900 transition-colors text-lg"
-            >
+            </ButtonLink>
+            <ButtonLink href={`/${locale}/carta`} variant="light" size="lg">
               {content.finalCta.buttons.menuButton}
-            </Link>
+            </ButtonLink>
           </div>
-        </div>
-      </section>
-    </main>
+        </Container>
+      </Section>
+    </div>
   );
 }

@@ -106,25 +106,6 @@ export const reservasContent = defineType({
             }),
           ],
         }),
-        defineField({
-          name: 'formulario',
-          title: 'Método Formulario',
-          type: 'object',
-          fields: [
-            defineField({
-              name: 'title',
-              title: 'Título',
-              type: 'string',
-              validation: (rule) => rule.required(),
-            }),
-            defineField({
-              name: 'description',
-              title: 'Descripción',
-              type: 'text',
-              validation: (rule) => rule.required(),
-            }),
-          ],
-        }),
       ],
     }),
 

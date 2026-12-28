@@ -1,10 +1,12 @@
+import { DEFAULT_LOCALE, LOCALE_CODES } from '../../app/lib/languages';
+
 // Configuración centralizada del SEO
 export const SEO_CONFIG = {
     site: {
         name: 'Restaurant Banys La Gavina',
         url: process.env.NEXT_PUBLIC_BASE_URL || 'https://www.banyslagavina.cat',
-        defaultLocale: 'es',
-        supportedLocales: ['es', 'en', 'ca', 'nl', 'de'],
+        defaultLocale: DEFAULT_LOCALE,
+        supportedLocales: [...LOCALE_CODES],
         fullName: 'Restaurant Banys La Gavina - Calella',
         tagline: 'Desde 1958 frente al mar',
     },
@@ -36,21 +38,17 @@ export const SEO_CONFIG = {
             longitude: '2.6586',
         },
         openingHours: [
-            'Mo-Su 09:00-23:30',
+            'Th-Su 11:00-18:00',
         ],
-        rating: {
-            value: '4.6',
-            count: '230',
-        },
         established: '1958',
         specialty: 'Paellas y mariscos frente al mar',
     },
 
     images: {
-        logo: '/images/logo.png',
+        logo: '/logo.svg',
         ogDefault: '/images/og-default.jpg',
         twitterDefault: '/images/twitter-default.jpg',
-        restaurant: '/images/restaurant-interior.jpg',
+        restaurant: '/images/home/gavina_frontal.jpg',
     },
 } as const;
 

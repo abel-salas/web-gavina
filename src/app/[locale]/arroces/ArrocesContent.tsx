@@ -1,11 +1,11 @@
-'use client';
-
-import { AnimatedSection } from '@/app/components/animations/AnimatedSection';
-import Link from 'next/link';
 import Image from 'next/image';
-import type { Route } from 'next';
-import { useParams } from 'next/navigation';
-
+import { CONTACT_INFO } from '@/app/lib/contact-info';
+import { Section } from '@/app/components/ui/Section';
+import { SectionHeading } from '@/app/components/ui/SectionHeading';
+import { Container } from '@/app/components/ui/Container';
+import { ButtonLink } from '@/app/components/ui/Button';
+import { PageHero } from '@/app/components/ui/PageHero';
+import { Icon } from '@/app/components/ui/Icon';
 
 interface ArrocesTranslations {
   hero: {
@@ -17,66 +17,27 @@ interface ArrocesTranslations {
     description: string;
   };
   platos: {
-    paellaMariscos: {
-      title: string;
-      description: string;
-    };
-    arrozSenyoret: {
-      title: string;
-      description: string;
-    };
-    fideuaMariscos: {
-      title: string;
-      description: string;
-    };
-    paellaMixta: {
-      title: string;
-      description: string;
-    };
-    arrozNegro: {
-      title: string;
-      description: string;
-    };
-    arrozBogavante: {
-      title: string;
-      description: string;
-    };
+    paellaMariscos: { title: string; description: string };
+    arrozSenyoret: { title: string; description: string };
+    fideuaMariscos: { title: string; description: string };
+    paellaMixta: { title: string; description: string };
+    arrozNegro: { title: string; description: string };
+    arrozBogavante: { title: string; description: string };
   };
   tradicion: {
     title: string;
-    bomba: {
-      title: string;
-      description: string;
-    };
-    mariscos: {
-      title: string;
-      description: string;
-    };
-    sofrito: {
-      title: string;
-      description: string;
-    };
+    bomba: { title: string; description: string };
+    mariscos: { title: string; description: string };
+    sofrito: { title: string; description: string };
   };
   experiencia: {
     title: string;
     description: string;
     stats: {
-      tiempo: {
-        value: string;
-        label: string;
-      };
-      personas: {
-        value: string;
-        label: string;
-      };
-      ingredientes: {
-        value: string;
-        label: string;
-      };
-      tradicion: {
-        value: string;
-        label: string;
-      };
+      tiempo: { value: string; label: string };
+      personas: { value: string; label: string };
+      ingredientes: { value: string; label: string };
+      tradicion: { value: string; label: string };
     };
   };
   cta: {
@@ -94,267 +55,159 @@ interface ArrocesTranslations {
 
 interface ArrocesContentProps {
   arrocesData: ArrocesTranslations;
+  locale: string;
 }
 
-export default function ArrocesContent({ arrocesData }: ArrocesContentProps) {
-  const params = useParams();
-  const locale = params.locale as string;
-  
-  const href = (path: string): string => {
-    return `/${locale}${path}`;
-  };
+const PLATE_KEYS = [
+  'paellaMariscos',
+  'arrozSenyoret',
+  'fideuaMariscos',
+  'paellaMixta',
+  'arrozNegro',
+  'arrozBogavante',
+] as const;
+
+export default function ArrocesContent({ arrocesData, locale }: ArrocesContentProps) {
+  const whatsappUrl = `https://wa.me/${CONTACT_INFO.whatsapp}?text=${encodeURIComponent(arrocesData.whatsapp.message)}`;
+  const stats = [
+    arrocesData.experiencia.stats.tiempo,
+    arrocesData.experiencia.stats.personas,
+    arrocesData.experiencia.stats.ingredientes,
+    arrocesData.experiencia.stats.tradicion,
+  ];
+  const traditionItems = [
+    arrocesData.tradicion.bomba,
+    arrocesData.tradicion.mariscos,
+    arrocesData.tradicion.sofrito,
+  ];
 
   return (
-    <main className="min-h-screen">
-      {/* Hero Section */}
-      <AnimatedSection className="relative h-[70vh] flex items-center justify-center overflow-hidden">
-        <Image
-          src="/images/home/paellas.jpg"
-          alt="Paellas mediterráneas frente al mar"
-          fill
-          className="absolute inset-0 object-cover object-center z-0"
-          priority
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/70 to-transparent z-10" />
-        <div className="relative z-20 text-center text-white max-w-4xl mx-auto px-6">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-            {arrocesData.hero.title}
-          </h1>
-          <p className="text-xl md:text-2xl opacity-90 leading-relaxed">
-            {arrocesData.hero.subtitle}
-          </p>
-        </div>
-      </AnimatedSection>
+    <div>
+      <PageHero
+        size="compact"
+        title={arrocesData.hero.title}
+        subtitle={arrocesData.hero.subtitle}
+        imageSrc="/images/home/paellas.jpg"
+        imageAlt="Paellas mediterráneas frente al mar"
+      />
 
-      {/* Especialidades de Arroces */}
-      <AnimatedSection className="py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-              {arrocesData.especialidades.title}
-            </h2>
-            <p className="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              {arrocesData.especialidades.description}
-            </p>
+      {/* Especialidades de arroces */}
+      <Section tone="cream">
+        <Container>
+          <SectionHeading
+            align="center"
+            title={arrocesData.especialidades.title}
+            intro={arrocesData.especialidades.description}
+            className="mb-10 md:mb-14"
+          />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {PLATE_KEYS.map((key, index) => {
+              const plate = arrocesData.platos[key];
+              return (
+                <article
+                  key={key}
+                  className="rounded-card border border-sea-900/10 bg-white p-6 sm:p-7"
+                >
+                  <span className="font-sans text-xs font-semibold tracking-[0.2em] text-terracotta-600">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <h2 className="mt-3 font-display text-2xl leading-tight text-sea-900">
+                    {plate.title}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-sea-700/80">{plate.description}</p>
+                </article>
+              );
+            })}
           </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Paella de Mariscos */}
-            <div className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🦐</span>
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {arrocesData.platos.paellaMariscos.title}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-center leading-relaxed">
-                {arrocesData.platos.paellaMariscos.description}
-              </p>
-            </div>
+        </Container>
+      </Section>
 
-            {/* Arroz del Senyoret */}
-            <div className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🍤</span>
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {arrocesData.platos.arrozSenyoret.title}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-center leading-relaxed">
-                {arrocesData.platos.arrozSenyoret.description}
-              </p>
-            </div>
-
-            {/* Fideuá de Mariscos */}
-            <div className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🍝</span>
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-3">
-                  {arrocesData.platos.fideuaMariscos.title}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-center leading-relaxed">
-                {arrocesData.platos.fideuaMariscos.description}
-              </p>
-            </div>
-
-            {/* Paella Mixta */}
-            <div className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🥘</span>
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {arrocesData.platos.paellaMixta.title}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-center leading-relaxed">
-                {arrocesData.platos.paellaMixta.description}
-              </p>
-            </div>
-
-            {/* Arroz Negro */}
-            <div className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🦑</span>
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {arrocesData.platos.arrozNegro.title}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-center leading-relaxed">
-                {arrocesData.platos.arrozNegro.description}
-              </p>
-            </div>
-
-            {/* Arroz con Bogavante */}
-            <div className="bg-gray-50 rounded-2xl p-8 hover:shadow-lg transition-all duration-300">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl">🦞</span>
-                </div>
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {arrocesData.platos.arrozBogavante.title}
-                </h3>
-              </div>
-              <p className="text-gray-600 text-center leading-relaxed">
-                {arrocesData.platos.arrozBogavante.description}
-              </p>
-            </div>
-          </div>
-        </div>
-      </AnimatedSection>
-
-      {/* Tradición Mediterránea */}
-      <AnimatedSection className="py-20 bg-blue-50">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+      {/* Tradición mediterránea */}
+      <Section tone="sand">
+        <Container>
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-                {arrocesData.tradicion.title}
-              </h2>
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <span className="text-white text-sm">✓</span>
+              <SectionHeading title={arrocesData.tradicion.title} />
+              <div className="mt-8 space-y-6">
+                {traditionItems.map((item, index) => (
+                  <div key={index} className="flex items-start gap-3 border-t border-sea-900/10 pt-5">
+                    <Icon name="check" className="mt-1 h-4 w-4 text-terracotta-600" />
+                    <div>
+                      <h3 className="font-sans text-base font-semibold text-sea-900">{item.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-sea-700/80">{item.description}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 mb-2">{arrocesData.tradicion.bomba.title}</h3>
-                    <p className="text-gray-600">{arrocesData.tradicion.bomba.description}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <span className="text-white text-sm">✓</span>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 mb-2">{arrocesData.tradicion.mariscos.title}</h3>
-                    <p className="text-gray-600">{arrocesData.tradicion.mariscos.description}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <span className="text-white text-sm">✓</span>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 mb-2">{arrocesData.tradicion.sofrito.title}</h3>
-                    <p className="text-gray-600">{arrocesData.tradicion.sofrito.description}</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
-            <div className="relative">
-              <Image 
-                src="/images/arroz_negro.jpg" 
-                alt="Paella arroz negro"
-                width={600}
-                height={400}
-                className="rounded-2xl shadow-lg w-full h-[400px] object-cover"
-                priority
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-cream-200">
+              <Image
+                src="/images/arroz_negro.jpg"
+                alt="Arroz negro del Restaurant Banys La Gavina"
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                quality={82}
+                className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-2xl" />
             </div>
           </div>
-        </div>
-      </AnimatedSection>
+        </Container>
+      </Section>
 
-      {/* Vista al Mar */}
-      <AnimatedSection className="py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="order-2 lg:order-1 relative">
-              <Image 
-                src="/images/gavina/terraza.jpg" 
+      {/* Experiencia */}
+      <Section tone="white">
+        <Container>
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-cream-200 order-2 lg:order-1">
+              <Image
+                src="/images/gavina/terraza.jpg"
                 alt="Terraza con vistas al mar Mediterráneo"
-                width={600}
-                height={400}
-                className="rounded-2xl shadow-lg w-full h-[400px] object-cover"
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                quality={82}
+                className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-blue-900/20 to-transparent rounded-2xl" />
             </div>
             <div className="order-1 lg:order-2">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">
-                {arrocesData.experiencia.title}
-              </h2>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-                {arrocesData.experiencia.description}
-              </p>
-              <div className="grid grid-cols-2 gap-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-2">{arrocesData.experiencia.stats.tiempo.value}</div>
-                  <p className="text-sm text-gray-600">{arrocesData.experiencia.stats.tiempo.label}</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-2">{arrocesData.experiencia.stats.personas.value}</div>
-                  <p className="text-sm text-gray-600">{arrocesData.experiencia.stats.personas.label}</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-2">{arrocesData.experiencia.stats.ingredientes.value}</div>
-                  <p className="text-sm text-gray-600">{arrocesData.experiencia.stats.ingredientes.label}</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600 mb-2">{arrocesData.experiencia.stats.tradicion.value}</div>
-                  <p className="text-sm text-gray-600">{arrocesData.experiencia.stats.tradicion.label}</p>
-                </div>
+              <SectionHeading
+                title={arrocesData.experiencia.title}
+                intro={arrocesData.experiencia.description}
+              />
+              <div className="mt-8 grid grid-cols-2 gap-5">
+                {stats.map((stat, index) => (
+                  <div key={index} className="border-t border-sea-900/10 pt-4">
+                    <div className="font-display text-3xl text-terracotta-600 sm:text-4xl">
+                      {stat.value}
+                    </div>
+                    <p className="mt-1 text-sm text-sea-700/80">{stat.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-        </div>
-      </AnimatedSection>
+        </Container>
+      </Section>
 
-      {/* CTA Final */}
-      <AnimatedSection className="py-20 bg-gradient-to-r from-blue-600 to-blue-800">
-        <div className="max-w-4xl mx-auto text-center px-6">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
+      {/* CTA final */}
+      <Section tone="sea">
+        <Container className="max-w-3xl text-center">
+          <h2 className="font-display text-3xl text-cream-50 sm:text-4xl md:text-5xl">
             {arrocesData.cta.title}
           </h2>
-          <p className="text-xl text-blue-100 mb-8 leading-relaxed">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-cream-100/75 sm:text-lg">
             {arrocesData.cta.description}
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button 
-              onClick={() => window.open('https://wa.me/34972769012?text=' + encodeURIComponent(arrocesData.whatsapp.message), '_blank')}
-              className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-full font-semibold text-lg transition-all duration-300 transform hover:scale-105"
-            >
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <ButtonLink href={whatsappUrl} target="_blank" rel="noopener noreferrer" size="lg">
+              <Icon name="chat" className="h-4 w-4" />
               {arrocesData.cta.buttons.reservar}
-            </button>
-            <Link 
-              href={href('/contacto') as Route}
-              className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-8 py-4 rounded-full font-semibold text-lg transition-all duration-300 border border-white/30"
-            >
+            </ButtonLink>
+            <ButtonLink href={`/${locale}/contacto`} variant="light" size="lg">
               {arrocesData.cta.buttons.masInfo}
-            </Link>
+            </ButtonLink>
           </div>
-        </div>
-      </AnimatedSection>
-    </main>
+        </Container>
+      </Section>
+    </div>
   );
 }

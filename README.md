@@ -1,81 +1,116 @@
-# Restaurant Banys La Gavina - Website
+# Restaurant Banys La Gavina — Web
 
-Modern multilingual restaurant website built with Next.js 15 and Sanity CMS for Restaurant Banys La Gavina in Calella de Palafrugell, Costa Brava.
+Web multilingüe (ES, CA, EN, DE, NL) del Restaurant Banys La Gavina en Calella (Barcelona), con contenido gestionado en Sanity.
 
-## 🎉 Project Status: COMPLETED
+## Stack
 
-✅ **All migrations completed successfully**  
-✅ **100% content managed through Sanity CMS**  
-✅ **Zero hardcoded content**  
-✅ **Build optimized and production-ready**
+- **Next.js 16** (App Router, Turbopack, `proxy.ts`)
+- **React 19.3**
+- **Sanity 6** + `next-sanity` 13
+- **Tailwind CSS 3.4** (migración a Tailwind 4 pendiente)
+- **TypeScript 5.9**
+- `lucide-react` para iconografía y `next/font` para tipografía autohospedada (Cormorant Garamond + Manrope)
+- `@vercel/analytics` y `@vercel/speed-insights` (solo se cargan en Vercel)
 
-🌍 **5 Languages**: Spanish, Catalan, English, German, Dutch
+## Requisitos
 
-## 🌟 Features
+- Node.js **≥ 22.21 recomendado** (`next-sanity@13.6.1` lo declara; Sanity 6 requiere ≥ 22.12)
+- npm
 
-- 🌍 **5 Languages**: Spanish, Catalan, English, German, Dutch
-- 🎨 **Modern UI**: Tailwind CSS with smooth animations
-- 📱 **Fully Responsive**: Optimized for all devices
-- ⚡ **Fast Performance**: Next.js 15 with optimizations
-- 🎯 **SEO Optimized**: Comprehensive metadata and structured data
-- 🔧 **CMS Powered**: All content managed via Sanity Studio
-- 📊 **Dynamic Content**: Real-time updates from Sanity
-
-## 🗃️ Content Management
-
-All website content is now managed through **Sanity CMS**:
-
-### Migrated Pages:
-- ✅ **HOME** - Hero, About, Specialties, Location sections
-- ✅ **Reservations** - Contact forms and information
-- ✅ **Contact** - Business info and contact forms
-- ✅ **Celebrations** - Event types, capacity, packages
-- ✅ **Hours** - Operating hours and special schedules
-
-### Content Structure:
-- 📄 **5 Content Types** for different page sections
-- � **Locale-based documents** (separate per language)
-- 🔄 **Real-time updates** without deployments
-- 📝 **Rich content editing** through Sanity Studio
-
-## Getting Started
-
-Install dependencies and run the development server:
+## Puesta en marcha
 
 ```bash
 npm install
+cp .env.example .env.local   # compete las credenciales de Sanity
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000) (redirige a `/es`).
 
-## Project Structure
+## Scripts
+
+| Script | Descripción |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Build de producción |
+| `npm run start` | Servidor de producción |
+| `npm run lint` | ESLint (flat config de `eslint-config-next@16`) |
+| `npm run typecheck` | Comprobación de TypeScript |
+| `npm run sanity` | Sanity Studio en local |
+| `npm run sanity:build` / `sanity:deploy` | Build / deploy del Studio |
+
+## Variables de entorno
+
+Ver `.env.example`:
+
+- `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`
+- `SANITY_API_TOKEN` (escritura), `SANITY_WEBHOOK_SECRET` (revalidación)
+- `NEXT_PUBLIC_BASE_URL` (URL pública para SEO/sitemap)
+
+## Estructura
 
 ```
-web-gavina/
-├── src/
-│   ├── app/
-│   │   ├── [locale]/          # Internationalized routes
-│   │   ├── components/        # Reusable components
-│   │   ├── lib/               # Utilities and data
-│   │   └── translations/      # Language files
-├── public/                    # Static assets
-└── package.json
+src/
+├── app/
+│   ├── [locale]/            # Rutas localizadas (layout raíz con <html lang>)
+│   │   ├── page.tsx         # Home
+│   │   ├── carta/           # Carta + modal de platos
+│   │   ├── reservas/
+│   │   ├── celebraciones/   # Página con slider
+│   │   ├── contacto/
+│   │   ├── historia/
+│   │   ├── arroces/
+│   │   ├── especialidades/
+│   │   ├── terraza-vista-mar/
+│   │   ├── legal/ y privacy/
+│   │   └── not-found.tsx
+│   ├── api/revalidate/      # Revalidación on-demand
+│   ├── components/
+│   │   ├── ui/              # Container, Section, SectionHeading, Button, PageHero, Modal, Icon
+│   │   ├── sections/        # Secciones de la Home
+│   │   ├── CelebrationsSlider.tsx
+│   │   ├── Footer.tsx / Navbar / LanguageSwitcher...
+│   ├── lib/                 # i18n, contacto, utilidades
+│   └── translations/        # Diccionarios JSON (ES/CA/EN/DE/NL + páginas)
+├── config/routes.ts         # Rutas públicas para sitemap/revalidación
+├── proxy.ts                 # Redirecciones de locale
+└── seo/                     # Metadata, config, JSON-LD y schema.org
+sanity/
+├── client.ts                # Cliente Sanity + sanityFetch con caché/tags/fallback
+├── queries.ts               # Queries GROQ centralizadas
+└── schemas/                 # Schemas del Studio (incluye Fusta)
+public/
+└── images/                  # Fotos locales + OG/Twitter images
+docs/
+├── 01-research.md           # Diagnóstico inicial
+└── 02-plan.md               # Plan y registro de iteraciones
 ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Contenido y Sanity
 
-## Learn More
+- Los textos editoriales principales viven en Sanity (documentos por locale); los microtextos de UI están en `src/app/translations/*.json`.
+- `sanityFetch()` añade caché con `revalidate: 300` y tags de Sanity; las páginas tienen fallbacks locales si Sanity falla.
+- **Fusta**: `hoursContentFusta` y `menuItemFusta` están registrados en `sanity/schemas/index.ts` para su uso en Studio.
+- Revalidación manual:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+curl -H "x-revalidate-secret: $SANITY_WEBHOOK_SECRET" \
+  "https://www.banyslagavina.cat/api/revalidate?pages=home,carta,celebraciones"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+También acepta `?secret=...`. Si no se indica `pages`, revalida todas las rutas localizadas.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## SEO
 
-## Deploy on Vercel
+- Sitemap dinámico en `src/app/sitemap.ts` (11 rutas × 5 idiomas, hreflang + `x-default`).
+- Metadata centralizada en `src/seo/`; canonical/hreflang, Open Graph y Twitter con imágenes reales (`public/images/og-default.jpg`, `twitter-default.jpg`).
+- JSON-LD de Restaurant/WebSite/FAQ en el layout; Menu/Event schema en Carta/Celebraciones.
+- 404 estático común con enlaces a los 5 idiomas.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Diseño
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Tokens y utilidades en `tailwind.config.js` + `src/app/globals.css` (paleta `cream/sea/terracotta/olive`).
+- Fuentes autohospedadas con `next/font`; sin Google Fonts ni fuentes de iconos externas.
+- Iconos SVG con `lucide-react` a través de `src/app/components/ui/Icon.tsx`.
+- Componentes base reutilizables en `src/app/components/ui/`.
+- Respeto a `prefers-reduced-motion`, foco visible, skip link, modales con focus trap y drawer móvil accesible.

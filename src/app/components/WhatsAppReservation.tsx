@@ -1,47 +1,40 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import { CONTACT_INFO } from '@/app/lib/contact-info';
 import { Dictionary } from '@/app/lib/dictionary.models';
+import { ButtonLink } from './ui/Button';
+import { Icon } from './ui/Icon';
 
 interface WhatsAppReservationProps {
   dict: Dictionary;
+  locale: string;
 }
 
-export default function WhatsAppReservation({ dict }: WhatsAppReservationProps) {
-  // Return null if whatsapp data is not available
-  if (!dict.contact?.whatsapp) {
-    return null;
-  }
+const WHATSAPP_MESSAGES: Record<string, string> = {
+  es: 'Hola! Me gustaría hacer una reserva en Restaurante Banys La Gavina. ¿Podrían ayudarme?',
+  en: 'Hello! I would like to book a table at Restaurant Banys La Gavina. Could you help me?',
+  ca: 'Hola! M\'agradaria fer una reserva al Restaurant Banys La Gavina. Em podríeu ajudar?',
+  de: 'Hallo! Ich möchte einen Tisch im Restaurant Banys La Gavina reservieren. Können Sie mir helfen?',
+  nl: 'Hallo! Ik wil graag een tafel reserveren bij Restaurant Banys La Gavina. Kunnen jullie mij helpen?',
+};
 
-  const whatsappMessage = encodeURIComponent("Hola! Me gustaría hacer una reserva en Restaurante Banys La Gavina. ¿Podrían ayudarme?");
-  const whatsappUrl = `https://wa.me/${CONTACT_INFO.whatsapp}?text=${whatsappMessage}`;
+export default function WhatsAppReservation({ dict, locale }: WhatsAppReservationProps) {
+  if (!dict.contact?.whatsapp) return null;
 
-  const handleWhatsAppClick = () => {
-    window.open(whatsappUrl, '_blank');
-  };
-
+  const message = WHATSAPP_MESSAGES[locale] || WHATSAPP_MESSAGES.es;
+  const whatsappUrl = `https://wa.me/${CONTACT_INFO.whatsapp}?text=${encodeURIComponent(message)}`;
   const { whatsapp } = dict.contact;
 
   return (
-    <div className="bg-green-50 p-6 rounded-lg border border-green-200">
-      <div className="flex items-center mb-4">
-        <span className="text-2xl mr-3">💬</span>
-        <div>
-          <h3 className="font-semibold text-green-800">{whatsapp.title}</h3>
-          <p className="text-green-700 text-sm">{whatsapp.description}</p>
-        </div>
-      </div>
-
-      {/* Botón CTA solo en mobile */}
-      <motion.button
-        onClick={handleWhatsAppClick}
-        className="w-full md:hidden bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 font-semibold"
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
+    <div>
+      <p className="text-sm leading-relaxed text-sea-700/80">{whatsapp.description}</p>
+      <ButtonLink
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-5 w-full"
       >
+        <Icon name="chat" className="h-4 w-4" />
         {whatsapp.button}
-      </motion.button>
+      </ButtonLink>
     </div>
   );
 }

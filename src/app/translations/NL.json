@@ -65,7 +65,10 @@
             }
         },
         "view_full_menu": "Bekijk Volledige Menu",
-        "recommended": "Aanbevolen"
+        "recommended": "Aanbevolen",
+        "updating": "Het menu wordt bijgewerkt. Kom snel terug.",
+        "unnamed": "Naamloos",
+        "askPrice": "Op aanvraag"
     },
     "contact": {
         "title": "Contact",
@@ -81,7 +84,6 @@
         "location": "Platja Gran de Calella, tegenover Renfe Station",
         "parking": "Toegangsdetails per telefoon",
         "info_section": "Contactinformatie",
-        "form_section": "Stuur ons een Bericht",
         "fields": {
             "address": "Adres",
             "phone": "Telefoon",
@@ -89,17 +91,15 @@
             "schedule": "Openingstijden",
             "parking": "Toegang",
             "parking_description": "Bel ons voor toegangsdetails",
-            "follow_us": "Volg ons op sociale media",
-            "name": "Naam",
-            "email": "Email",
-            "message": "Bericht",
-            "send_button": "Verstuur Bericht"
+            "follow_us": "Volg ons op sociale media"
         },
         "whatsapp": {
             "title": "WhatsApp Reserveringen",
             "description": "U kunt ook direct via WhatsApp een tafel reserveren",
             "button": "Reserveren via WhatsApp"
-        }
+        },
+        "directTitle": "Reserveringen via telefoon en WhatsApp",
+        "directSubtitle": "Wij behandelen reserveringen en vragen telefonisch of via WhatsApp."
     },
     "about": {
         "features": [
@@ -217,7 +217,8 @@
             "subtitle": "Meer dan 65 jaar gastronomische traditie wacht op u aan de kust",
             "menu_button": "Bekijk Onze Kaart",
             "contact_button": "Reserveer een Tafel"
-        }
+        },
+        "timelineTitle": "Tijdlijn"
     },
     "sections": {
         "about": {
@@ -402,7 +403,8 @@
             "more_info": "Meer Informatie",
             "whatsapp_reserve": "Via WhatsApp Reserveren",
             "contact": "Contact"
-        }
+        },
+        "unavailable": "Inhoud is momenteel niet beschikbaar."
     },
     "footer": {
         "description": "Restaurant Banys La Gavina, familietraditie sinds 1958 aan de kust in Calella.",
@@ -412,6 +414,8 @@
         },
         "language_selector": "Taal",
         "privacy_policy": "Privacybeleid",
-        "copyright": "© 2025 Restaurant Banys La Gavina. Alle rechten voorbehouden."
+        "copyright": "© 2025 Restaurant Banys La Gavina. Alle rechten voorbehouden.",
+        "restaurant": "Restaurant",
+        "services": "Diensten"
     }
 }

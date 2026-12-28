@@ -37,22 +37,15 @@ export function generateRestaurantJsonLd(locale: SupportedLocale): string {
             longitude: business.coordinates.longitude,
         },
 
-        // Horarios de apertura
-        openingHours: business.openingHours,
-
-        // Calificaciones
-        aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: business.rating.value,
-            reviewCount: business.rating.count,
-        },
+        // Horarios de apertura (jueves a domingo, 11:00-18:00)
+        openingHours: [...business.openingHours],
 
         // Redes sociales
         sameAs: [
-            `https://twitter.com/${SEO_CONFIG.social.twitter.replace('@', '')}`,
-            `https://instagram.com/${SEO_CONFIG.social.instagram.replace('@', '')}`,
-            `https://facebook.com/${SEO_CONFIG.social.facebook}`,
+            SEO_CONFIG.social.instagramUrl,
+            SEO_CONFIG.social.facebookUrl,
         ],
+        hasMenu: `${site.url}/${locale}/carta`,
     };
 
     return JSON.stringify(restaurantData, null, 2);
@@ -87,13 +80,6 @@ export function generateWebsiteJsonLd(locale: SupportedLocale): string {
         description: seoData.site.description,
         url: `${site.url}/${locale}`,
         inLanguage: locale,
-
-        // Búsqueda interna (si tienes)
-        potentialAction: {
-            '@type': 'SearchAction',
-            target: `${site.url}/${locale}/search?q={search_term_string}`,
-            'query-input': 'required name=search_term_string',
-        },
     };
 
     return JSON.stringify(websiteData, null, 2);

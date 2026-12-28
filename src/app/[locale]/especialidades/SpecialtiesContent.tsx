@@ -1,12 +1,10 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { AnimatedSection, StaggerContainer, StaggerItem } from '../../components/animations/AnimatedSection';
-import { useState, useEffect } from 'react';
 import { Dictionary } from '@/app/lib/dictionary.models';
+import { PageHero } from '@/app/components/ui/PageHero';
+import { Section } from '@/app/components/ui/Section';
+import { SectionHeading } from '@/app/components/ui/SectionHeading';
+import { Container } from '@/app/components/ui/Container';
 
-// Interfaces para el contenido JSON
 interface SpecialtyItem {
   id: string;
   name: string;
@@ -23,7 +21,7 @@ interface SpecialtyCategory {
   items: SpecialtyItem[];
 }
 
-interface SpecialtiesData {
+export interface SpecialtiesData {
   seo: {
     title: string;
     description: string;
@@ -40,146 +38,64 @@ interface SpecialtiesData {
 interface SpecialtiesContentProps {
   locale: string;
   dict: Dictionary;
+  specialtiesData: SpecialtiesData;
 }
 
-export default function SpecialtiesContent({ locale }: SpecialtiesContentProps) {
-  const [specialtiesData, setSpecialtiesData] = useState<SpecialtiesData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadSpecialtiesData = async () => {
-      try {
-        const data = await import(`../../translations/especialidades/${locale}.json`);
-        setSpecialtiesData(data.default);
-      } catch (error) {
-        console.warn(`⚠️ No se pudo cargar especialidades para ${locale}, usando español:`, error);
-        try {
-          const fallbackData = await import(`../../translations/especialidades/es.json`);
-          setSpecialtiesData(fallbackData.default);
-        } catch (fallbackError) {
-          console.error('⚠️ Error cargando datos de especialidades:', fallbackError);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadSpecialtiesData();
-  }, [locale]);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando especialidades...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!specialtiesData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-600">Error cargando especialidades</p>
-        </div>
-      </div>
-    );
-  }
-
+export default function SpecialtiesContent({ dict, specialtiesData }: SpecialtiesContentProps) {
   return (
-    <main className="specialties-page">
-      {/* Hero Section */}
-      <section className="hero-section relative h-96 md:h-[500px] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <Image
-            src="/images/home/paellas.jpg"
-            alt="Especialidades del Restaurante Banys La Gavina"
-            fill
-            className="object-cover"
-            priority
-            quality={90}
-          />
-          <div className="absolute inset-0 bg-black/50" />
-        </div>
-        
-        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto text-white">
-          <AnimatedSection direction="up">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">
-              {specialtiesData.hero.title}
-            </h1>
-            <p className="text-xl md:text-2xl mb-8 text-gray-200">
-              {specialtiesData.hero.subtitle}
-            </p>
-            <p className="text-lg max-w-3xl mx-auto leading-relaxed">
-              {specialtiesData.hero.description}
-            </p>
-          </AnimatedSection>
-        </div>
-      </section>
+    <div>
+      <PageHero
+        size="compact"
+        title={specialtiesData.hero.title}
+        subtitle={specialtiesData.hero.subtitle}
+        description={specialtiesData.hero.description}
+        imageSrc="/images/home/paellas.jpg"
+        imageAlt="Especialidades del Restaurant Banys La Gavina"
+      />
 
-      {/* Especialidades Content */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <StaggerContainer className="space-y-16">
+      <Section tone="cream">
+        <Container>
+          <div className="space-y-14 md:space-y-20">
             {specialtiesData.categories.map((category) => (
-              <StaggerItem key={category.id}>
-                <div className="category-section">
-                  {/* Category Header */}
-                  <div className="text-center mb-12">
-                    <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                      {category.name}
-                    </h2>
-                    <p className="text-lg text-gray-700 max-w-3xl mx-auto">
-                      {category.description}
-                    </p>
-                  </div>
-
-                  {/* Category Items */}
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {category.items.map((item) => (
-                      <motion.div
-                        key={item.id}
-                        className="specialty-card bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden"
-                        whileHover={{ y: -5 }}
-                      >
-                        {/* Image */}
-                        <div className="aspect-[4/3] relative overflow-hidden">
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            fill
-                            className="object-cover transition-transform duration-300 hover:scale-105"
-                            quality={90}
-                          />
-                          {item.isRecommended && (
-                            <div className="absolute top-4 right-4 bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-medium">
-                              ⭐ Recomendado
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Content */}
-                        <div className="p-6">
-                          <h3 className="text-xl font-bold text-gray-900 mb-3">
-                            {item.name}
-                          </h3>
-                          
-                          <p className="text-gray-700 mb-4 leading-relaxed">
-                            {item.description}
-                          </p>
-                        </div>
-                      </motion.div>
-                    ))}
-                  </div>
+              <div key={category.id}>
+                <SectionHeading
+                  title={category.name}
+                  intro={category.description}
+                  className="mb-8 md:mb-10"
+                />
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                  {category.items.map((item) => (
+                    <article
+                      key={item.id}
+                      className="overflow-hidden rounded-card border border-sea-900/10 bg-white"
+                    >
+                      <div className="relative aspect-[4/3] bg-cream-200">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                          quality={82}
+                          className="object-cover"
+                        />
+                        {item.isRecommended && (
+                          <span className="absolute left-3 top-3 rounded-full bg-cream-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-terracotta-700">
+                            {dict.menu?.recommended || 'Recomendado'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-5 sm:p-6">
+                        <h3 className="font-display text-2xl leading-tight text-sea-900">{item.name}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-sea-700/80">{item.description}</p>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              </StaggerItem>
+              </div>
             ))}
-          </StaggerContainer>
-
-        </div>
-      </section>
-    </main>
+          </div>
+        </Container>
+      </Section>
+    </div>
   );
 }

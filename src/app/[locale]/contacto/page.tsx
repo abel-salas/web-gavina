@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { generatePageMetadata, getValidLocale } from '@/seo';
-import { client } from "../../../../sanity/client";
+import { sanityFetch } from "../../../../sanity/client";
 import { contactContentQuery } from "../../../../sanity/queries";
-import ContactContent from "./ContactContent";
+import { getDictionary } from "@/app/lib/getDictionary";
+import ContactContent, { type ContactContent as ContactContentData } from "./ContactContent";
 
 export async function generateMetadata({
   params
@@ -23,24 +24,23 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   const validLocale = getValidLocale(locale);
 
-  // Obtener contenido de Sanity con el idioma específico
-  let contactContent = null;
+  const dict = getDictionary(validLocale);
 
-  try {
-    contactContent = await client.fetch(contactContentQuery, { locale: validLocale });
-  } catch (error) {
-    console.warn('⚠️ No se pudo obtener contenido de contacto desde Sanity:', error);
-  }
+  // Obtener contenido de Sanity con el idioma específico
+  const contactContent = await sanityFetch<ContactContentData>(
+    contactContentQuery,
+    { params: { locale: validLocale }, tags: ['contact'] }
+  );
 
   // Si no hay contenido desde Sanity, mostrar error
   if (!contactContent) {
     return (
-      <main className="container mx-auto px-4 py-8">
+      <div className="container-page py-16">
         <div className="text-center">
-          <h1 className="text-4xl font-bold mb-4">Contacto</h1>
-          <p className="text-gray-600">Contenido no disponible en este momento.</p>
+          <h1 className="mb-4 font-display text-4xl text-sea-900">{dict.nav.contacto}</h1>
+          <p className="text-sea-700">{dict.common?.unavailable || 'Contenido no disponible en este momento.'}</p>
         </div>
-      </main>
+      </div>
     );
   }
 

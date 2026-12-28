@@ -1,113 +1,115 @@
-@import url('https://fonts.googleapis.com/css2?family=Parisienne&family=Prime+Script&family=Great+Vibes&family=Dancing+Script:wght@400;500;600;700&family=Allura&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Prevenir scroll horizontal */
-html,
-body {
-  overflow-x: hidden;
-  max-width: 100%;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-cream-50 font-sans text-sea-900 antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: -0.01em;
+  }
+
+  a,
+  button {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50;
+  }
+
+  ::selection {
+    @apply bg-terracotta-500 text-cream-50;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-.w-logo-header-mobile {
-  max-width: 6rem;
-}
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
 
-.w-logo-header-desk {
-  max-width: 6rem;
-}
+  /* Alias heredados: hasta terminar el rediseño página a página, las antiguas
+     clases script usan la tipografía editorial del sistema. */
+  .font-parisienne,
+  .font-prime-script,
+  .font-great-vibes,
+  .font-dancing-script,
+  .font-allura {
+    font-family: var(--font-display), Georgia, serif;
+    font-style: italic;
+  }
 
-/* Fuente Parisienne para títulos elegantes */
-.font-parisienne {
-  font-family: 'Parisienne', cursive;
-}
+  .title-elegant,
+  .title-prime-script,
+  .title-great-vibes-hero,
+  .title-dancing-script-hero,
+  .title-allura-hero {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 500;
+    line-height: 1.08;
+  }
 
-.title-elegant {
-  font-family: 'Parisienne', cursive;
-  font-weight: 400;
-}
+  .title-elegant-large,
+  .title-prime-script-large {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.05;
+  }
 
-.title-elegant-large {
-  font-family: 'Parisienne', cursive;
-  font-weight: 400;
-  font-size: 3rem;
-  line-height: 1.2;
-}
+  .title-elegant-medium {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.1;
+  }
 
-.title-elegant-medium {
-  font-family: 'Parisienne', cursive;
-  font-weight: 400;
-  font-size: 2.5rem;
-  line-height: 1.3;
-}
+  .title-prime-script-hero {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(3rem, 9vw, 6rem);
+    line-height: 1;
+  }
 
-/* Fuente Prime Script para títulos principales */
-.font-prime-script {
-  font-family: 'Prime Script', cursive;
-}
+  .w-logo-header-mobile {
+    max-width: 5.5rem;
+  }
 
-.title-prime-script {
-  font-family: 'Prime Script', cursive;
-  font-weight: 400;
-}
+  .w-logo-header-desk {
+    max-width: 6rem;
+  }
 
-.title-prime-script-large {
-  font-family: 'Prime Script', cursive;
-  font-weight: 400;
-  font-size: 4rem;
-  line-height: 1.1;
-}
+  .w-logo-home-section {
+    max-width: 28rem;
+  }
 
-.title-prime-script-hero {
-  font-family: 'Prime Script', cursive;
-  font-weight: 400;
-  font-size: 5rem;
-  line-height: 1.1;
-}
-
-/* Great Vibes font classes */
-.font-great-vibes {
-  font-family: 'Great Vibes', cursive;
-}
-
-.title-great-vibes-hero {
-  font-family: 'Great Vibes', cursive;
-  font-weight: 400;
-  line-height: 0.9;
-  font-size: clamp(4rem, 12vw, 12rem);
-}
-
-/* Dancing Script font classes */
-.font-dancing-script {
-  font-family: 'Dancing Script', cursive;
-}
-
-.title-dancing-script-hero {
-  font-family: 'Dancing Script', cursive;
-  font-weight: 600;
-  line-height: 0.9;
-  font-size: clamp(4rem, 12vw, 12rem);
-}
-
-/* Allura font classes */
-.font-allura {
-  font-family: 'Allura', cursive;
-}
-
-.title-allura-hero {
-  font-family: 'Allura', cursive;
-  font-weight: 400;
-  line-height: 0.9;
-  font-size: clamp(4rem, 12vw, 12rem);
-}
-
-.py-content-imag-slider {
-  padding-top: 1.5rem;
-  padding-bottom: 3.5rem;
-}
-
-.material-icons-outlined.restaurant {
-  font-size: 1.2rem;
+  .py-content-imag-slider {
+    padding-top: 1.5rem;
+    padding-bottom: 3.5rem;
+  }
 }

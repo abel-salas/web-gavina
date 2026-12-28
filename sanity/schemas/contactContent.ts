@@ -380,37 +380,6 @@ export const contactContent = defineType({
       ],
     }),
 
-    // Formulario de Contacto
-    defineField({
-      name: 'contactForm',
-      title: 'Formulario de Contacto',
-      type: 'object',
-      fields: [
-        defineField({
-          name: 'title',
-          title: 'Título',
-          type: 'string',
-          validation: (rule) => rule.required(),
-        }),
-        defineField({
-          name: 'description',
-          title: 'Descripción',
-          type: 'text',
-        }),
-        defineField({
-          name: 'successMessage',
-          title: 'Mensaje de Éxito',
-          type: 'string',
-          validation: (rule) => rule.required(),
-        }),
-        defineField({
-          name: 'errorMessage',
-          title: 'Mensaje de Error',
-          type: 'string',
-          validation: (rule) => rule.required(),
-        }),
-      ],
-    }),
 
     // CTA Final
     defineField({

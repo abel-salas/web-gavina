@@ -14,63 +14,57 @@ interface FAQSchema {
     answer: string;
 }
 
-// Schema para el menú
-export function generateMenuSchema(locale: SupportedLocale, menuItems?: MenuItemSchema[]) {
+// Nombres de categoría del menú por idioma para el schema
+const MENU_CATEGORY_NAMES: Record<string, Record<string, string>> = {
+    starters: { es: 'Para picar', en: 'Starters', ca: 'Per picar', de: 'Zum Teilen', nl: 'Voorgerechten' },
+    salads: { es: 'Ensaladas', en: 'Salads', ca: 'Amanides', de: 'Salate', nl: 'Salades' },
+    rice: { es: 'Arroces', en: 'Rice dishes', ca: 'Arrossos', de: 'Reisgerichte', nl: 'Rijstgerechten' },
+    meat: { es: 'Carnes', en: 'Meat', ca: 'Carns', de: 'Fleisch', nl: 'Vlees' },
+    fish: { es: 'Pescados', en: 'Fish', ca: 'Peixos', de: 'Fisch', nl: 'Vis' },
+    desserts: { es: 'Postres', en: 'Desserts', ca: 'Postres', de: 'Desserts', nl: 'Nagerechten' },
+    drinks: { es: 'Bebidas', en: 'Drinks', ca: 'Begudes', de: 'Getränke', nl: 'Drankjes' },
+};
+
+// Schema para el menú generado a partir de los platos reales de Sanity
+export function generateMenuSchema(locale: SupportedLocale, menuItems: MenuItemSchema[] = []) {
     const business = SEO_CONFIG.business;
 
+    const grouped = new Map<string, MenuItemSchema[]>();
+    for (const item of menuItems) {
+        const list = grouped.get(item.category) ?? [];
+        list.push(item);
+        grouped.set(item.category, list);
+    }
+
+    const hasMenuSection = Array.from(grouped.entries()).map(([category, items]) => ({
+        '@type': 'MenuSection',
+        name: MENU_CATEGORY_NAMES[category]?.[locale] || MENU_CATEGORY_NAMES[category]?.es || category,
+        hasMenuItem: items.map((item) => ({
+            '@type': 'MenuItem',
+            name: item.name,
+            ...(item.description ? { description: item.description } : {}),
+            ...(item.price ? { offers: { '@type': 'Offer', price: item.price } } : {}),
+        })),
+    }));
+
     const baseSchema = {
-        "@context": "https://schema.org",
-        "@type": "Menu",
-        "name": `Carta Restaurant Banys La Gavina`,
-        "description": "Carta de cocina mediterránea auténtica: paellas, mariscos frescos, pescados y carnes a la brasa",
-        "provider": {
-            "@type": "Restaurant",
-            "name": SEO_CONFIG.site.name,
-            "address": {
-                "@type": "PostalAddress",
-                "streetAddress": business.address.street,
-                "addressLocality": business.address.city,
-                "addressRegion": business.address.region,
-                "postalCode": business.address.postalCode,
-                "addressCountry": business.address.country
-            }
-        },
-        "hasMenuSection": [
-            {
-                "@type": "MenuSection",
-                "name": "Paellas",
-                "description": "Paellas tradicionales valencianas y de mariscos",
-                "hasMenuItem": [
-                    {
-                        "@type": "MenuItem",
-                        "name": "Paella Valenciana",
-                        "description": "Paella tradicional con pollo, verduras y azafrán"
-                    },
-                    {
-                        "@type": "MenuItem",
-                        "name": "Paella de Mariscos",
-                        "description": "Paella con mariscos frescos del Mediterráneo"
-                    }
-                ]
+        '@context': 'https://schema.org',
+        '@type': 'Menu',
+        name: 'Carta Restaurant Banys La Gavina',
+        inLanguage: locale,
+        provider: {
+            '@type': 'Restaurant',
+            name: SEO_CONFIG.site.name,
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: business.address.street,
+                addressLocality: business.address.city,
+                addressRegion: business.address.region,
+                postalCode: business.address.postalCode,
+                addressCountry: business.address.country,
             },
-            {
-                "@type": "MenuSection",
-                "name": "Mariscos y Pescados",
-                "description": "Mariscos y pescados frescos del día",
-                "hasMenuItem": [
-                    {
-                        "@type": "MenuItem",
-                        "name": "Pulpo a la Gallega",
-                        "description": "Pulpo cocido con pimentón dulce y aceite de oliva"
-                    },
-                    {
-                        "@type": "MenuItem",
-                        "name": "Pescado del Día",
-                        "description": "Pescado fresco a la plancha o al horno"
-                    }
-                ]
-            }
-        ]
+        },
+        hasMenuSection,
     };
 
     return JSON.stringify(baseSchema, null, 2);
@@ -86,7 +80,7 @@ export function generateFAQSchema(locale: SupportedLocale) {
             },
             {
                 question: "¿Cuáles son los horarios del restaurante?",
-                answer: "Estamos abiertos todos los días de 9:00 a 23:30h. Servimos desayunos, comidas y cenas durante todo el horario."
+                answer: "Estamos abiertos de jueves a domingo de 11:00 a 18:00 h."
             },
             {
                 question: "¿Cuál es la especialidad del restaurante?",
@@ -108,7 +102,7 @@ export function generateFAQSchema(locale: SupportedLocale) {
             },
             {
                 question: "What are the restaurant opening hours?",
-                answer: "We are open every day from 9:00 to 23:30h. We serve breakfast, lunch and dinner throughout our opening hours."
+                answer: "We are open from Thursday to Sunday, from 11:00 to 18:00."
             },
             {
                 question: "What is the restaurant's specialty?",
@@ -130,7 +124,7 @@ export function generateFAQSchema(locale: SupportedLocale) {
             },
             {
                 question: "Quins són els horaris del restaurant?",
-                answer: "Estem oberts tots els dies de 9:00 a 23:30h. Servim esmorzars, dinars i sopars durant tot l'horari."
+                answer: "Estem oberts de dijous a diumenge d'11:00 a 18:00 h."
             },
             {
                 question: "Quina és l'especialitat del restaurant?",
@@ -152,7 +146,7 @@ export function generateFAQSchema(locale: SupportedLocale) {
             },
             {
                 question: "Wat zijn de openingstijden van het restaurant?",
-                answer: "We zijn elke dag open van 9:00 tot 23:30u. We serveren ontbijt, lunch en diner gedurende onze openingstijden."
+                answer: "We zijn geopend van donderdag tot zondag van 11:00 tot 18:00 uur."
             },
             {
                 question: "Wat is de specialiteit van het restaurant?",
@@ -174,7 +168,7 @@ export function generateFAQSchema(locale: SupportedLocale) {
             },
             {
                 question: "Was sind die Öffnungszeiten des Restaurants?",
-                answer: "Wir haben täglich von 9:00 bis 23:30 Uhr geöffnet. Wir servieren Frühstück, Mittag- und Abendessen während unserer gesamten Öffnungszeiten."
+                answer: "Wir haben von Donnerstag bis Sonntag von 11:00 bis 18:00 Uhr geöffnet."
             },
             {
                 question: "Was ist die Spezialität des Restaurants?",
@@ -208,14 +202,23 @@ export function generateFAQSchema(locale: SupportedLocale) {
 }
 
 // Schema para eventos y celebraciones
+const EVENT_COPY: Record<SupportedLocale, { name: string; description: string; amenities: string[] }> = {
+    es: { name: 'Restaurant Banys La Gavina - Celebraciones', description: 'Espacio para celebraciones y eventos con vista al mar en Calella', amenities: ['Vista al mar', 'Terraza exterior', 'Menús personalizados'] },
+    en: { name: 'Restaurant Banys La Gavina - Celebrations', description: 'Venue for celebrations and events with sea views in Calella', amenities: ['Sea views', 'Outdoor terrace', 'Custom menus'] },
+    ca: { name: 'Restaurant Banys La Gavina - Celebracions', description: 'Espai per a celebracions i esdeveniments amb vistes al mar a Calella', amenities: ['Vistes al mar', 'Terrassa exterior', 'Menús personalitzats'] },
+    de: { name: 'Restaurant Banys La Gavina - Feiern', description: 'Location für Feiern und Events mit Meerblick in Calella', amenities: ['Meerblick', 'Außenterrasse', 'Individuelle Menüs'] },
+    nl: { name: 'Restaurant Banys La Gavina - Vieringen', description: 'Locatie voor vieringen en evenementen met zeezicht in Calella', amenities: ['Zeezicht', 'Buitenterras', 'Maatwerkmenu\'s'] },
+};
+
 export function generateEventSchema(locale: SupportedLocale) {
     const business = SEO_CONFIG.business;
+    const copy = EVENT_COPY[locale] || EVENT_COPY.es;
 
     const eventSchema = {
         "@context": "https://schema.org",
         "@type": "EventVenue",
-        "name": "Restaurant Banys La Gavina - Celebraciones",
-        "description": "Venue para celebraciones y eventos con vista al mar en Calella",
+        "name": copy.name,
+        "description": copy.description,
         "address": {
             "@type": "PostalAddress",
             "streetAddress": business.address.street,
@@ -229,26 +232,14 @@ export function generateEventSchema(locale: SupportedLocale) {
             "latitude": business.coordinates.latitude,
             "longitude": business.coordinates.longitude
         },
-        "amenityFeature": [
-            {
-                "@type": "LocationFeatureSpecification",
-                "name": "Vista al mar",
-                "value": true
-            },
-            {
-                "@type": "LocationFeatureSpecification",
-                "name": "Terraza exterior",
-                "value": true
-            },
-            {
-                "@type": "LocationFeatureSpecification",
-                "name": "Menús personalizados",
-                "value": true
-            }
-        ],
+        "amenityFeature": copy.amenities.map((name) => ({
+            "@type": "LocationFeatureSpecification",
+            "name": name,
+            "value": true
+        })),
         "maximumAttendeeCapacity": 150,
         "telephone": business.phone,
-        "url": SEO_CONFIG.site.url
+        "url": `${SEO_CONFIG.site.url}/${locale}/celebraciones`
     };
 
     return JSON.stringify(eventSchema, null, 2);

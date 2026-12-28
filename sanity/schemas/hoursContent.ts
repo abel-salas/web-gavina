@@ -1,3 +1,5 @@
+import type { Rule } from 'sanity'
+
 export const hoursContent = {
   name: 'hoursContent',
   title: 'Horarios del Restaurante',
@@ -17,7 +19,7 @@ export const hoursContent = {
           { title: 'Nederlands', value: 'nl' }
         ]
       },
-      validation: (Rule: any) => Rule.required()
+      validation: (rule: Rule) => rule.required()
     },
     
     // Título principal
@@ -51,7 +53,7 @@ export const hoursContent = {
       title: 'Horario Principal',
       type: 'string',
       description: 'Ej: "11:00 / 00:00"',
-      validation: (Rule: any) => Rule.required()
+      validation: (rule: Rule) => rule.required()
     },
     
     // Nota sobre reservas
@@ -89,7 +91,7 @@ export const hoursContent = {
       operatingHours: 'operatingHours',
       isActive: 'isActive'
     },
-    prepare(selection: { title: string, locale: string, operatingHours: any, isActive: boolean }) {
+    prepare(selection: { title?: string, locale?: string, operatingHours?: string, isActive?: boolean }) {
       const { title, locale, operatingHours, isActive } = selection
       const localeFlags: Record<string, string> = {
         es: '🇪🇸',
@@ -98,7 +100,7 @@ export const hoursContent = {
         de: '🇩🇪',
         nl: '🇳🇱'
       }
-      const localeFlag = localeFlags[locale] || '🌐'
+      const localeFlag = localeFlags[locale || ''] || '🌐'
       
       const status = isActive ? '✅' : '❌'
       
